@@ -1,6 +1,6 @@
 # usb-keyboard-proxy
 
-![A keyboard connected to a small box, which is connected to a laptop](docs/img/hero.webp)
+![A laptop connected to a small box, which is connected to a keyboard](docs/img/hero.webp)
 
 **[How to use it and build your own](https://jespino.github.io/usb-keyboard-proxy/)**
 

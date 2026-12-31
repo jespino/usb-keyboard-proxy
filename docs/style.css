@@ -1,5 +1,5 @@
 @font-face { font-family: Archivo; src: url(fonts/archivo.woff2) format("woff2"); font-weight: 400 800; font-stretch: 100% 125%; font-display: swap; }
-:root { color-scheme: light; --sun: #FAB930; }
+:root { color-scheme: light; --sun: #FCB420; }
 :root { --ink: #1d2740; --text: #363f56; --line: #ccd2de; --cool: #eef1f6; --red: #c8332b; --orange: #e8833a; }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
@@ -34,14 +34,9 @@ section { padding: clamp(3rem, 7vw, 5.5rem) 0; }
 .cool { background: var(--cool); }
 .steps { list-style: none; margin: 2.2rem 0 2.5rem; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.6rem; }
 .steps p { margin: 0; }
-.box { height: 5.6rem; margin-bottom: 1rem; border-radius: 12px; background: var(--orange); position: relative; }
-.box i { position: absolute; top: 50%; border-radius: 50%; transform: translate(-50%, -50%); }
-.box .b { width: 2.3rem; height: 2.3rem; background: #d8433b; box-shadow: 0 4px 0 var(--ink); }
-.box .b:nth-child(1) { left: 28%; } .box .b:nth-child(2) { left: 72%; }
-.box .press { box-shadow: none; margin-top: 4px; outline: 3px solid var(--ink); outline-offset: 4px; }
-.box .led { left: 50%; width: .95rem; height: .95rem; background: var(--led); box-shadow: 0 0 0 5px color-mix(in srgb, var(--led) 45%, transparent); }
-@media (prefers-reduced-motion: no-preference) { .blink .led { animation: blink .5s steps(2, jump-none) infinite; } }
-@keyframes blink { to { background: #5b2a16; box-shadow: none; } }
+.lid { width: 100%; max-width: 20rem; margin-bottom: 1rem; }
+@media (prefers-reduced-motion: no-preference) { .blink .led, .blink .glow { animation: blink .5s steps(2, jump-none) infinite; } }
+@keyframes blink { to { fill: #7a5a1c; } }
 .keycap { display: inline-block; padding: 0 .45em; border: 2px solid var(--ink); border-bottom-width: 4px; border-radius: 6px; font-weight: 700; font-size: .88em; line-height: 1.5; color: var(--ink); background: #fff; white-space: nowrap; }
 .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(1.8rem, 5vw, 4rem); align-items: start; }
 table { width: 100%; border-collapse: collapse; margin: 0 0 1.4em; }
