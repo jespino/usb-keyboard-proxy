@@ -59,17 +59,21 @@ A yellow light means that the macro was not saved, usually because it is too lon
 
 <img src="docs/img/numpad.webp" width="380" alt="A numeric keypad with stickers of free software applications on its keys">
 
-Connect a numeric keypad to the box, put a sticker on each key, and open your
-applications with one press. <sub>[Logo credits](docs/img/CREDITS.md)</sub>
+Put a sticker on each key of a numeric keypad, and open your applications with one
+press. <sub>[Logo credits](docs/img/CREDITS.md)</sub>
 
-A numeric keypad has no letters, so you need a normal keyboard for a moment. For the
-GIMP key, for example:
+**First, record the macros with a full-size keyboard.** Connect a USB keyboard that has a
+number pad to the box. Its number pad sends the same keys as the small keypad. For GIMP,
+for example:
 
-1. Press button B, and then the key with the sticker.
-2. Unplug the keypad from the box and plug in a normal keyboard. The recording continues.
-3. Open the launcher of your system and wait until you see it.
+1. Press button B.
+2. Press <kbd>4</kbd> on the number pad, the key with the GIMP sticker.
+3. Open the launcher of your system (see the table) and wait until you see it.
 4. Type `gimp` and press <kbd>Enter</kbd>.
-5. Press button B again, and connect the keypad.
+5. Press button B again. Do the same for each application.
+
+**Then, connect the keypad** to the box instead of the keyboard. The macros are saved in
+the box, so its keys already work.
 
 | System | Launcher | A faster way, without the launcher |
 |---|---|---|
