@@ -40,8 +40,9 @@ section { padding: clamp(3rem, 7vw, 5.5rem) 0; }
 .steps { list-style: none; margin: 2.2rem 0 2.5rem; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.6rem; }
 .steps p { margin: 0; }
 .lid { width: 100%; max-width: 20rem; margin-bottom: 1rem; }
-@media (prefers-reduced-motion: no-preference) { .blink .led, .blink .glow { animation: blink .5s steps(2, jump-none) infinite; } }
-@keyframes blink { to { fill: #7a5a1c; } }
+@media (prefers-reduced-motion: no-preference) { .blink .led { animation: led .5s steps(2, jump-none) infinite; } .blink .glow { animation: glow .5s steps(2, jump-none) infinite; } }
+@keyframes led { to { fill: #8a6a22; } }
+@keyframes glow { to { opacity: 0; } }
 .keycap { display: inline-block; padding: 0 .45em; border: 2px solid var(--ink); border-bottom-width: 4px; border-radius: 6px; font-weight: 700; font-size: .88em; line-height: 1.5; color: var(--ink); background: #fff; white-space: nowrap; }
 .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(1.8rem, 5vw, 4rem); align-items: start; }
 table { width: 100%; border-collapse: collapse; margin: 0 0 1.4em; }
