@@ -19,7 +19,7 @@ you record a macro on one of them. There is nothing to install on the computer.
 <th width="25%">4. Press B again</th>
 </tr>
 <tr>
-<td align="center" valign="top"><img src="docs/img/readme/step-1.svg" width="200" alt="Box with button B pressed and a red light"><br>The light turns red</td>
+<td align="center" valign="top"><img src="docs/img/readme/step-1.svg" width="200" alt="Box with button B pressed and a red light"><br>It is on the USB keyboard proxy. The light turns red</td>
 <td align="center" valign="top"><img src="docs/img/readme/step-2.svg" width="200" alt="Box with a blinking red light"><br>The light blinks. The computer does not receive this key</td>
 <td align="center" valign="top"><img src="docs/img/readme/step-3.svg" width="200" alt="Box with a blinking red light"><br>The computer receives these keys, so you see what you do</td>
 <td align="center" valign="top"><img src="docs/img/readme/step-4.svg" width="200" alt="Box with button B pressed and a green light"><br>The light turns green for a moment: the macro is saved</td>
@@ -31,8 +31,8 @@ B is the BOOT button of the board. From now on, the key that you chose types the
 | To do this | Do this |
 |---|---|
 | Replace a macro | Record another one on the same key |
-| Remove a macro | Press B, press the key, and press B again without typing anything |
-| Cancel | Press B twice, without choosing a key |
+| Remove a macro | Press button B, press the key, and press button B again without typing anything |
+| Cancel | Press button B twice, without choosing a key |
 
 A yellow light means that the macro was not saved, usually because it is too long.
 
@@ -63,14 +63,14 @@ Put a sticker on each key of a numeric keypad, and open your applications with o
 press. <sub>[Logo credits](docs/img/CREDITS.md)</sub>
 
 **First, record the macros with a full-size keyboard.** Connect a USB keyboard that has a
-number pad to the box. Its number pad sends the same keys as the small keypad. For GIMP,
-for example:
+number pad to the USB keyboard proxy. Its number pad sends the same keys as the small
+keypad. For GIMP, for example:
 
-1. Press button B.
+1. Press button B on the USB keyboard proxy.
 2. Press <kbd>4</kbd> on the number pad, the key with the GIMP sticker.
 3. Open the launcher of your system (see the table) and wait until you see it.
 4. Type `gimp` and press <kbd>Enter</kbd>.
-5. Press button B again. Do the same for each application.
+5. Press button B on the USB keyboard proxy again. Do the same for each application.
 
 **Then, connect the keypad** to the box instead of the keyboard. The macros are saved in
 the box, so its keys already work.
