@@ -1,38 +1,47 @@
 # usb-keyboard-proxy
 
-![A laptop and a keyboard, connected through a very small box](docs/img/hero.webp)
+**Record a macro on any key of your USB keyboard, with a small box that you can build yourself.**
 
-**[How to use it and build your own](https://jespino.github.io/usb-keyboard-proxy/)**
+[![A laptop and a keyboard, connected through a very small box](docs/img/hero.webp)](https://jespino.github.io/usb-keyboard-proxy/)
 
-A USB keyboard proxy with macros for the
-[Seeed Studio XIAO RP2040](https://wiki.seeedstudio.com/XIAO-RP2040/) and the
-Waveshare RP2040-Zero, written in Go with [TinyGo](https://tinygo.org/). Connect it between a keyboard and a
-computer: keys pass through, and you can record a macro on any of them with the
-button of the board. No software is needed on the computer.
+Connect it between a keyboard and a computer. Keys pass through as always, until
+you record a macro on one of them. There is nothing to install on the computer.
 
-**Status:** works on a real RP2040-Zero. The XIAO RP2040 version has the same code
-with other pins, and so far it has only been tested in an emulator.
+**[Website](https://jespino.github.io/usb-keyboard-proxy/)** · **[Record a macro](#record-a-macro)** · **[Build your own](#build-your-own)** · **[Limits](#limits)**
 
 ## Record a macro
 
-1. Click the **BOOT** button (B). The RGB LED turns red.
-2. Press the key that will run the macro. The computer does not receive it, and
-   the LED starts to blink in red.
-3. Type the macro, with any key combinations. The computer receives these keys,
-   so you can see what you do.
-4. Click the button again. The LED turns green for a moment: the macro is saved.
+<table>
+<tr>
+<th width="25%">1. Press button B</th>
+<th width="25%">2. Choose a key</th>
+<th width="25%">3. Type the macro</th>
+<th width="25%">4. Press B again</th>
+</tr>
+<tr>
+<td align="center" valign="top"><img src="docs/img/readme/step-1.svg" width="200" alt="Box with button B pressed and a red light"><br>The light turns red</td>
+<td align="center" valign="top"><img src="docs/img/readme/step-2.svg" width="200" alt="Box with a blinking red light"><br>The light blinks. The computer does not receive this key</td>
+<td align="center" valign="top"><img src="docs/img/readme/step-3.svg" width="200" alt="Box with a blinking red light"><br>The computer receives these keys, so you see what you do</td>
+<td align="center" valign="top"><img src="docs/img/readme/step-4.svg" width="200" alt="Box with button B pressed and a green light"><br>The light turns green for a moment: the macro is saved</td>
+</tr>
+</table>
 
-From now on, that key types the macro.
+B is the BOOT button of the board. From now on, the key that you chose types the macro.
 
 | To do this | Do this |
 |---|---|
 | Replace a macro | Record another one on the same key |
-| Remove a macro | Click, press the key, and click again without typing anything |
-| Cancel | Click again before choosing a key |
+| Remove a macro | Press B, press the key, and press B again without typing anything |
+| Cancel | Press B twice, without choosing a key |
 
-A yellow LED means that the macro was not saved, usually because it is too long.
+A yellow light means that the macro was not saved, usually because it is too long.
 
-Details:
+> [!WARNING]
+> Macros are not encrypted. Do not record passwords: anyone with the box can type
+> or read them.
+
+<details>
+<summary><b>How macros work in detail</b></summary>
 
 - The key can have modifiers: a macro on Ctrl+F1 does not change F1. Left and
   right modifiers are different. A modifier alone cannot run a macro.
@@ -43,47 +52,43 @@ Details:
 - A macro runs once, even if you hold the key.
 - Macros are stored in the flash memory. They survive power cuts and firmware
   updates.
-- **Macros are not encrypted.** Do not record passwords: anyone with the board
-  can type or read them.
 
-## Wiring
+</details>
 
-Connect a USB-A socket to the board:
+## An example: one key for each app
 
-| USB-A | XIAO RP2040 | RP2040-Zero |
-|---|---|---|
-| VBUS | 5V | 5V |
-| GND | GND | GND |
-| D+ | D10 (GPIO3) | GPIO12 |
-| D− | D9 (GPIO4) | GPIO13 |
+<img src="docs/img/keypad.webp" width="420" alt="A keypad with a sticker of a free software application on each of its 12 keys">
 
-With short wires you need no other parts. For a permanent board, see the
-[guide of the USB driver](https://jespino.github.io/tinygo-pio-usb/guide.html#wiring).
-To use other pins or another RP2040 board, see the `board_*.go` files.
+Connect a USB keypad, put a sticker on each key, and record on it how you open the
+application: open the launcher of your desktop, wait until you see it, type `gimp`
+and press Enter. <sub>[Logo credits](docs/img/CREDITS.md)</sub>
 
-## Case
+## Build your own
 
-There is a 3D-printed case for each board, with a USB-A module of 17.5 × 16.5 mm.
-You can [see them in 3D](https://jespino.github.io/usb-keyboard-proxy/#build).
+You need one of these boards, a USB-A socket on a small board with 4 pins, four short
+wires and a printed case.
 
-| Board | Source | To print |
-| --- | --- | --- |
-| XIAO RP2040 | `case/usbproxy-pio.tcad` | [STL](docs/stl/usb-keyboard-proxy-case-print.stl) |
-| RP2040-Zero | `case/usbproxy-zero.tcad` | [STL](docs/stl/usb-keyboard-proxy-case-zero-print.stl) |
+| | [Seeed Studio XIAO RP2040](https://wiki.seeedstudio.com/XIAO-RP2040/) | [Waveshare RP2040-Zero](https://www.waveshare.com/wiki/RP2040-Zero) |
+|---|:---:|:---:|
+| **Case** | [<img src="docs/img/readme/case-xiao.webp" width="360" alt="Exploded view of the case with a XIAO RP2040">](https://jespino.github.io/usb-keyboard-proxy/?board=xiao#build) | [<img src="docs/img/readme/case-zero.webp" width="360" alt="Exploded view of the case with an RP2040-Zero">](https://jespino.github.io/usb-keyboard-proxy/?board=zero#build) |
+| **Files** | [STL to print](docs/stl/usb-keyboard-proxy-case-print.stl) · [source](case/usbproxy-pio.tcad) | [STL to print](docs/stl/usb-keyboard-proxy-case-zero-print.stl) · [source](case/usbproxy-zero.tcad) |
+| **Wires** | <img src="docs/img/readme/wiring-xiao.svg" width="360" alt="VBUS to 5V, D− to D9, D+ to D10, GND to GND"> | <img src="docs/img/readme/wiring-zero.svg" width="360" alt="VBUS to 5V, D− to GP13, D+ to GP12, GND to GND"> |
+| **D+ / D−** | D10 (GPIO3) / D9 (GPIO4) | GPIO12 / GPIO13 |
+| **Firmware tested on** | An emulator | A real board |
+
+Press a case to turn it in 3D on the website, where you can also find how to print and
+assemble it. The buttons B and R are in opposite places in the two cases.
+
+> [!IMPORTANT]
+> Check the names printed on your USB-A module, because their order can change. A
+> mistake with VBUS can damage the board.
 
 In the RP2040-Zero case, the board rests on a support under GP13 (D−): solder that
 wire from the top and leave the pad flat underneath.
 
-After changing a case, generate its files again:
+### Install the firmware
 
-```sh
-for v in exploded print; do
-  tcad build -D view=$v -o docs/stl/usb-keyboard-proxy-case-$v.stl case/usbproxy-pio.tcad
-  tcad build -D view=$v -o docs/stl/usb-keyboard-proxy-case-zero-$v.stl case/usbproxy-zero.tcad
-done
-```
-
-## Install
+Install [TinyGo](https://tinygo.org/getting-started/install/), connect the board and run:
 
 ```sh
 git clone https://github.com/jespino/usb-keyboard-proxy
@@ -94,6 +99,24 @@ tinygo flash -target=waveshare-rp2040-zero .
 
 If TinyGo does not find the board, hold BOOT while you connect it and try again.
 `tinygo monitor -target=xiao-rp2040` shows messages about the keyboard.
+
+<details>
+<summary><b>Other pins, other boards and other sizes</b></summary>
+
+- To use other pins or another RP2040 board, see the `board_*.go` files.
+- With short wires you need no other parts. For a permanent board, see the
+  [guide of the USB driver](https://jespino.github.io/tinygo-pio-usb/guide.html#wiring).
+- The cases are for a USB-A module of 17.5 × 16.5 mm. For another one, change the
+  parameters at the top of the source and generate the files again:
+
+```sh
+for v in exploded print; do
+  tcad build -D view=$v -o docs/stl/usb-keyboard-proxy-case-$v.stl case/usbproxy-pio.tcad
+  tcad build -D view=$v -o docs/stl/usb-keyboard-proxy-case-zero-$v.stl case/usbproxy-zero.tcad
+done
+```
+
+</details>
 
 ## Limits
 
@@ -106,6 +129,8 @@ If TinyGo does not find the board, hold BOOT while you connect it and try again.
   8000 key presses.
 
 ## Code
+
+It is written in Go with [TinyGo](https://tinygo.org/).
 
 - `macro/` has the logic (`engine.go`) and the storage (`store.go`), without
   hardware.
@@ -122,3 +147,7 @@ The second test runs the firmware in
 [rp2040js](https://github.com/wokwi/rp2040js) with a simulated keyboard,
 computer, button, LED and flash memory. It includes restarts, a computer that
 sleeps and an unplugged keyboard.
+
+## License
+
+[MIT](LICENSE)
