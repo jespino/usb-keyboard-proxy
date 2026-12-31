@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>usb-keyboard-proxy: macros for any USB keyboard</title>
+<meta name="description" content="A small box between your keyboard and your computer that records macros on any key. Build your own with an RP2040, four wires and a 3D-printed case.">
+<meta property="og:title" content="usb-keyboard-proxy: macros for any USB keyboard">
+<meta property="og:description" content="Record a macro on any key with a small box that you can build yourself.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jespino.github.io/usb-keyboard-proxy/">
+<meta property="og:image" content="https://jespino.github.io/usb-keyboard-proxy/img/social.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="hero">
+<div class="wrap">
+<header><a href="./">usb-keyboard-proxy</a><a href="#use">Use it</a><a href="#build">Build it</a><a href="https://github.com/jespino/usb-keyboard-proxy">GitHub</a></header>
+<div class="lead"><h1>Record a macro on any key</h1>
+<p>A small box that goes between your USB keyboard and your computer. Press its button, choose a key and type: that key now types it all for you. There is nothing to install on the computer.</p>
+<div class="actions"><a class="btn main" href="#build">Build your own</a><a class="btn" href="#use">See how it works</a></div></div>
+</div>
+<img src="img/hero.webp" width="1536" height="590" alt="A keyboard connected to a small orange box with two red buttons, which is connected to a laptop">
+</div>
+
+<main>
+<section id="use"><div class="wrap">
+<h2>Four steps to record a macro</h2>
+<p>All other keys keep working as always. The light on the box tells you what is happening.</p>
+<ol class="steps">
+<li><div class="box" style="--led:#ff2a1f" aria-hidden="true"><i class="b"></i><i class="b press"></i><i class="led"></i></div><h3>1. Press button B</h3><p>The light turns red.</p></li>
+<li><div class="box blink" style="--led:#ff2a1f" aria-hidden="true"><i class="b"></i><i class="b"></i><i class="led"></i></div><h3>2. Choose a key</h3><p>Press the key that will run the macro, such as <span class="keycap">F9</span>. The light blinks.</p></li>
+<li><div class="box blink" style="--led:#ff2a1f" aria-hidden="true"><i class="b"></i><i class="b"></i><i class="led"></i></div><h3>3. Type the macro</h3><p>Any keys and combinations, such as <span class="keycap">Ctrl</span> <span class="keycap">C</span>. They reach the computer, so you see what you do.</p></li>
+<li><div class="box" style="--led:#3ee06a" aria-hidden="true"><i class="b"></i><i class="b press"></i><i class="led"></i></div><h3>4. Press B again</h3><p>The light turns green for a moment. The macro is saved.</p></li>
+</ol>
+<div class="two">
+<div><h3>Change your mind</h3>
+<table><tbody>
+<tr><th>Replace a macro</th><td>Record another one on the same key</td></tr>
+<tr><th>Remove a macro</th><td>Press B, press the key, and press B again without typing anything</td></tr>
+<tr><th>Cancel</th><td>Press B twice, without choosing a key</td></tr>
+<tr><th>Yellow light</th><td>The macro was not saved, usually because it is too long</td></tr>
+</tbody></table></div>
+<div><h3>Good to know</h3>
+<ul>
+<li><strong>Wait for windows to open.</strong> If a combination opens a launcher or a menu, wait until you see it before you type. Pauses over 0.2 seconds are part of the macro, up to 5 seconds.</li>
+<li><strong>Combinations count.</strong> A macro on <span class="keycap">Ctrl</span> <span class="keycap">F9</span> does not change <span class="keycap">F9</span>.</li>
+<li><strong>Macros stay in the box.</strong> They survive power cuts, and they go with it to another computer.</li>
+<li><strong>Do not record passwords.</strong> Macros are not encrypted: anyone with the box can type them.</li>
+</ul></div>
+</div>
+</div></section>
+
+<section id="build" class="cool"><div class="wrap">
+<h2>Build your own</h2>
+<p>It is four wires, a small board and a printed case that closes without screws.</p>
+<div class="two part">
+<div><h3>What you need</h3>
+<ul>
+<li>A <a href="https://wiki.seeedstudio.com/XIAO-RP2040/">Seeed Studio XIAO RP2040</a></li>
+<li>A USB-A socket on a small board with 4 pins. The case is made for one of 17.5 × 16.5 mm</li>
+<li>Four short wires and a soldering iron</li>
+<li>A USB-C data cable for the computer</li>
+<li>A 3D printer, or someone who has one. The case uses about 13 cm³ of plastic</li>
+</ul>
+<p>The keyboard must be connected directly. Keyboards with a USB hub inside do not work.</p></div>
+<div><h3>Solder the wires</h3>
+<svg viewBox="0 0 560 300" role="img" aria-label="Wiring: VBUS to 5V, D minus to D9, D plus to D10 and GND to GND. The 3V3 pin is not connected."><path d="M130 60C250 60 310 50 430 50" fill="none" stroke="#1d2740" stroke-width="8"/><path d="M130 60C250 60 310 50 430 50" fill="none" stroke="#d8433b" stroke-width="5"/><path d="M130 115C250 115 310 230 430 230" fill="none" stroke="#1d2740" stroke-width="8"/><path d="M130 115C250 115 310 230 430 230" fill="none" stroke="#ffffff" stroke-width="5"/><path d="M130 170C250 170 310 185 430 185" fill="none" stroke="#1d2740" stroke-width="8"/><path d="M130 170C250 170 310 185 430 185" fill="none" stroke="#1f8a4c" stroke-width="5"/><path d="M130 225C250 225 310 95 430 95" fill="none" stroke="#1d2740" stroke-width="8"/><path d="M130 225C250 225 310 95 430 95" fill="none" stroke="#1d2740" stroke-width="5"/><rect x="8" y="25" width="126" height="235" rx="10" fill="#1f8a4c"/><rect x="426" y="25" width="126" height="235" rx="10" fill="#1d2740"/><g fill="#fff" font-size="17"><text x="120" y="66" text-anchor="end">VBUS</text><text x="120" y="121" text-anchor="end">D−</text><text x="120" y="176" text-anchor="end">D+</text><text x="120" y="231" text-anchor="end">GND</text><text x="440" y="56">5V</text><text x="440" y="101">GND</text><text x="440" y="146" opacity=".55">3V3</text><text x="440" y="191">D10</text><text x="440" y="236">D9</text></g><g fill="#1d2740" font-size="16" text-anchor="middle"><text x="71" y="286">USB-A module</text><text x="489" y="286">XIAO RP2040</text></g></svg>
+<p class="hint">Check the names printed on your module, because their order can change. A mistake with VBUS can damage the board.</p></div>
+</div>
+</div></section>
+
+<section><div class="wrap">
+<h2>Print the case</h2>
+<p>The base, the lid and two buttons that reach RESET and BOOT on the board.</p>
+<div class="bar"><button class="btn" data-model="exploded" aria-pressed="true">Exploded view</button><button class="btn" data-model="print" aria-pressed="false">Ready to print</button>
+<span class="space"></span><button class="btn" data-zoom="out" aria-label="Zoom out">−</button><button class="btn" data-zoom="in" aria-label="Zoom in">+</button><button class="btn" data-zoom="reset">Reset view</button></div>
+<div class="viewer"><canvas tabindex="0" role="img" aria-label="3D model of the case"></canvas><p class="msg" role="status"></p></div>
+<p class="hint">Drag to turn the model. The boards in the exploded view are only a reference.</p>
+<div class="actions"><a class="btn main" href="stl/usb-keyboard-proxy-case-print.stl" download>Download the STL to print</a><a class="btn" href="https://github.com/jespino/usb-keyboard-proxy/blob/main/case/usbproxy-pio.tcad">See the TCAD source</a></div>
+<div class="two part">
+<div><h3>Printing</h3>
+<ul>
+<li>The file has all the parts on one plate of 70 × 63 mm, in millimetres.</li>
+<li>They are already in position: the lid upside down and the buttons standing.</li>
+<li>If your module has another size, measure it and change the parameters at the top of the source, such as <code>usb_length</code> and <code>hole_spacing</code>.</li>
+<li>If a button stays pressed when you close the lid, increase <code>btn_play</code>.</li>
+</ul></div>
+<div><h3>Assembly</h3>
+<ol class="plain">
+<li>Flash the firmware and try it before you close the case.</li>
+<li>Put the XIAO in the base, with its USB-C port in the narrow opening.</li>
+<li>Put the USB-A module on the two pegs, with the wires between both boards.</li>
+<li>Put the buttons in the lid from the inside, with the thin tip towards the board.</li>
+<li>Press the lid until it clicks. Button B is BOOT and R is RESET.</li>
+</ol></div>
+</div>
+</div></section>
+
+<section class="cool"><div class="wrap two">
+<div><h2>Flash the firmware</h2>
+<p>Install <a href="https://tinygo.org/getting-started/install/">TinyGo</a>, connect the board to your computer and run:</p>
+<pre tabindex="0"><code>git clone https://github.com/jespino/usb-keyboard-proxy
+cd usb-keyboard-proxy
+tinygo flash -target=xiao-rp2040 .</code></pre>
+<p>If TinyGo does not find the board, hold BOOT while you connect it and try again. Updates keep your macros.</p></div>
+<div><h2>Use another board</h2>
+<p>The Waveshare RP2040-Zero works too, with other pins. The printed case does not fit it.</p>
+<table><thead><tr><th>USB-A</th><th>XIAO RP2040</th><th>RP2040-Zero</th></tr></thead><tbody>
+<tr><td>VBUS</td><td>5V</td><td>5V</td></tr><tr><td>GND</td><td>GND</td><td>GND</td></tr>
+<tr><td>D+</td><td>D10</td><td>GPIO12</td></tr><tr><td>D−</td><td>D9</td><td>GPIO13</td></tr></tbody></table>
+<p>For the RP2040-Zero, use <code>-target=waveshare-rp2040-zero</code>.</p></div>
+</div></section>
+
+<section><div class="wrap two">
+<div><h2>How it works</h2>
+<p>To the computer, the box is a USB keyboard. To your keyboard, it is the computer. In between, a program in Go passes each key or runs its macro.</p>
+<p>The RP2040 has only one USB port, so the second one is made with two normal pins and <a href="https://jespino.github.io/tinygo-pio-usb/">tinygo-pio-usb</a>.</p></div>
+<div><h2>What it cannot do</h2>
+<ul>
+<li>Media keys do not pass, and up to 6 keys can be held at the same time, plus modifiers.</li>
+<li>It does not wake up a suspended computer, and it may not work in the BIOS.</li>
+<li>The firmware has been tried on a real RP2040-Zero. The XIAO version is the same code with other pins, tested in an emulator. If you build one, <a href="https://github.com/jespino/usb-keyboard-proxy/issues">tell us how it went</a>.</li>
+</ul></div>
+</div></section>
+</main>
+<footer><div class="wrap"><p>Open source, with the MIT licence. <a href="https://github.com/jespino/usb-keyboard-proxy">Code and case on GitHub</a></p></div></footer>
+<script type="module" src="viewer.js"></script>
+</body>
+</html>

@@ -1,5 +1,9 @@
 # usb-keyboard-proxy
 
+![A keyboard connected to a small box, which is connected to a laptop](docs/img/hero.webp)
+
+**[How to use it and build your own](https://jespino.github.io/usb-keyboard-proxy/)**
+
 A USB keyboard proxy with macros for the
 [Seeed Studio XIAO RP2040](https://wiki.seeedstudio.com/XIAO-RP2040/) and the
 Waveshare RP2040-Zero, written in Go with [TinyGo](https://tinygo.org/). Connect it between a keyboard and a
@@ -56,6 +60,19 @@ Connect a USB-A socket to the board:
 With short wires you need no other parts. For a permanent board, see the
 [guide of the USB driver](https://jespino.github.io/tinygo-pio-usb/guide.html#wiring).
 To use other pins or another RP2040 board, see the `board_*.go` files.
+
+## Case
+
+`case/usbproxy-pio.tcad` is a 3D-printed case for the XIAO RP2040 and a USB-A
+module of 17.5 × 16.5 mm. [Download the STL](docs/stl/usb-keyboard-proxy-case-print.stl)
+or [see it in 3D](https://jespino.github.io/usb-keyboard-proxy/#build). After
+changing it, generate the files again:
+
+```sh
+for v in exploded print; do
+  tcad build -D view=$v -o docs/stl/usb-keyboard-proxy-case-$v.stl case/usbproxy-pio.tcad
+done
+```
 
 ## Install
 
