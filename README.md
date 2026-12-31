@@ -57,11 +57,29 @@ A yellow light means that the macro was not saved, usually because it is too lon
 
 ## An example: one key for each app
 
-<img src="docs/img/keypad.webp" width="420" alt="A keypad with a sticker of a free software application on each of its 12 keys">
+<img src="docs/img/numpad.webp" width="380" alt="A numeric keypad with stickers of free software applications on its keys">
 
-Connect a USB keypad, put a sticker on each key, and record on it how you open the
-application: open the launcher of your desktop, wait until you see it, type `gimp`
-and press Enter. <sub>[Logo credits](docs/img/CREDITS.md)</sub>
+Connect a numeric keypad to the box, put a sticker on each key, and open your
+applications with one press. <sub>[Logo credits](docs/img/CREDITS.md)</sub>
+
+A numeric keypad has no letters, so you need a normal keyboard for a moment. For the
+GIMP key, for example:
+
+1. Press button B, and then the key with the sticker.
+2. Unplug the keypad from the box and plug in a normal keyboard. The recording continues.
+3. Open the launcher of your system and wait until you see it.
+4. Type `gimp` and press <kbd>Enter</kbd>.
+5. Press button B again, and connect the keypad.
+
+| System | Launcher | A faster way, without the launcher |
+|---|---|---|
+| **Windows** | <kbd>Win</kbd> | Pin the application to the taskbar, and record <kbd>Win</kbd> <kbd>1</kbd> for the first one, <kbd>Win</kbd> <kbd>2</kbd> for the second one, and so on. |
+| **macOS** | <kbd>Cmd</kbd> <kbd>Space</kbd> | Make a shortcut that opens the application in the Shortcuts app, give it a key combination, and record that combination. |
+| **Linux: GNOME** | <kbd>Super</kbd> | Pin the application to the dash, and record <kbd>Super</kbd> <kbd>1</kbd> for the first one, <kbd>Super</kbd> <kbd>2</kbd> for the second one, and so on. |
+| **Linux: KDE Plasma** | <kbd>Meta</kbd> | Pin the application to the task manager, and record <kbd>Meta</kbd> <kbd>1</kbd> for the first one, <kbd>Meta</kbd> <kbd>2</kbd> for the second one, and so on. |
+| **Linux: i3 or Sway** | <kbd>Mod</kbd> <kbd>D</kbd> | Add a line to your configuration, such as `bindsym $mod+F1 exec gimp`, and record <kbd>Mod</kbd> <kbd>F1</kbd>. |
+
+Cmd, Super, Meta and usually Mod are the Windows key of a PC keyboard.
 
 ## Build your own
 
@@ -146,7 +164,7 @@ cd emulator && npm install && npm test  # the compiled firmware
 The second test runs the firmware in
 [rp2040js](https://github.com/wokwi/rp2040js) with a simulated keyboard,
 computer, button, LED and flash memory. It includes restarts, a computer that
-sleeps and an unplugged keyboard.
+sleeps and a keyboard that is unplugged or changed for another one.
 
 ## License
 

@@ -313,3 +313,20 @@ func TestPauseIsNotKey(t *testing.T) {
 		t.Errorf("x was released: % x", b.seen)
 	}
 }
+
+// A numeric keypad cannot type letters: its macros are typed on another
+// keyboard, which is connected in the middle of the recording.
+func TestSwapKeyboards(t *testing.T) {
+	const keypad7 = 0x5f
+	b := &bench{t: t}
+	b.click()
+	b.send(keys(0, keypad7), keys(0))
+	b.Release(b.now)
+	b.now = b.now.Add(time.Minute)
+	b.tap("gimp")
+	b.typed("gimp")
+	b.Release(b.now)
+	b.click()
+	b.send(keys(0, keypad7), keys(0))
+	b.typed("gimp") // now, without waiting for a minute
+}

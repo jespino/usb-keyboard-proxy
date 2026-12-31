@@ -33,7 +33,9 @@ img, svg { display: block; max-width: 100%; height: auto; }
 section { padding: clamp(3rem, 7vw, 5.5rem) 0; }
 .cool { background: var(--cool); }
 .example { padding-top: 0; }
-.example .two { align-items: center; }
+[data-os=windows] .example [class^=os-]:not(.os-windows):not(.os-name), [data-os=mac] .example [class^=os-]:not(.os-mac):not(.os-name), [data-os=gnome] .example [class^=os-]:not(.os-gnome):not(.os-name), [data-os=kde] .example [class^=os-]:not(.os-kde):not(.os-name), [data-os=tiling] .example [class^=os-]:not(.os-tiling):not(.os-name), [data-os] .example .os-name { display: none; }
+.example .bar { gap: .5rem; }
+.example .bar .btn { padding: .3rem .75rem; font-size: .95rem; }
 .example img { border-radius: 12px; }
 .steps { list-style: none; margin: 2.2rem 0 2.5rem; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.6rem; }
 .steps p { margin: 0; }

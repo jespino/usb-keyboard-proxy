@@ -1,3 +1,11 @@
+// Instructions for each system.
+function system(name) {
+  document.documentElement.dataset.os = name;
+  document.querySelectorAll('button[data-os]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.os === name));
+}
+document.querySelectorAll('button[data-os]').forEach((b) => b.addEventListener('click', () => system(b.dataset.os)));
+system(document.documentElement.dataset.os);
+
 // A small STL viewer. It paints each separate part of the model with its color.
 const COLORS = {
   lid: [0.95, 0.76, 0.31], base: [0.91, 0.51, 0.23], button: [0.85, 0.26, 0.23],

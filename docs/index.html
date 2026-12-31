@@ -13,7 +13,8 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
-<script>document.documentElement.dataset.board = /[?&]board=zero/.test(location.search) ? "zero" : "xiao"</script>
+<script>document.documentElement.dataset.board = /[?&]board=zero/.test(location.search) ? "zero" : "xiao"
+{ const p = navigator.userAgentData?.platform || navigator.platform || "", d = navigator.userAgent; document.documentElement.dataset.os = /mac|iphone|ipad/i.test(p) ? "mac" : /linux/i.test(p) && !/android/i.test(d) ? "gnome" : "windows" }</script>
 </head>
 <body>
 <div class="hero">
@@ -54,18 +55,30 @@
 </div>
 </div></section>
 
-<section class="example"><div class="wrap two">
-<img src="img/keypad.webp" width="1000" height="901" loading="lazy" alt="A keypad with a sticker of a free software application on each of its 12 keys: Firefox, Thunderbird, LibreOffice, GIMP, Inkscape, Krita, Blender, Kdenlive, OBS Studio, VLC, Audacity and KiCad">
+<section class="example" id="example"><div class="wrap two">
+<img src="img/numpad.webp" width="900" height="1129" loading="lazy" alt="A numeric keypad with stickers of free software applications on its keys: VLC, Audacity, KiCad, Firefox, Thunderbird, LibreOffice, GIMP, Inkscape, Krita, Blender, Kdenlive and OBS Studio">
 <div><h2>An example: one key for each app</h2>
-<p>Connect a cheap USB keypad to the box, put a sticker on each key, and open your applications with one press. Your main keyboard stays connected to the computer as always.</p>
-<p>To make the GIMP key, for example:</p>
+<p>Connect a numeric keypad to the box, put a sticker on each key, and open your applications with one press. Your main keyboard stays connected to the computer as always.</p>
+<h3>Record the GIMP key</h3>
+<p>A numeric keypad has no letters, so you need a normal keyboard for a moment. Changing the keyboard does not stop the recording.</p>
+<div class="bar" role="group" aria-label="Your system"><button class="btn" data-os="windows" aria-pressed="false">Windows</button><button class="btn" data-os="mac" aria-pressed="false">macOS</button><button class="btn" data-os="gnome" aria-pressed="false">Linux: GNOME</button><button class="btn" data-os="kde" aria-pressed="false">Linux: KDE Plasma</button><button class="btn" data-os="tiling" aria-pressed="false">Linux: i3 or Sway</button></div>
 <ol class="plain">
 <li>Press button B, and then the key with the sticker.</li>
-<li>Open the launcher of your desktop, for example with <span class="keycap">Super</span>, and wait until you see it.</li>
-<li>Type <span class="keycap">gimp</span> and press <span class="keycap">Enter</span>.</li>
-<li>Press button B again.</li>
+<li>Unplug the keypad from the box and plug in a normal keyboard.</li>
+<li class="os-windows" value="3"><strong class="os-name">Windows.</strong> Press <span class="keycap">Win</span> and wait for the Start menu.</li>
+<li class="os-mac" value="3"><strong class="os-name">macOS.</strong> Press <span class="keycap">Cmd</span> <span class="keycap">Space</span> and wait for Spotlight. On a PC keyboard, Cmd is the Windows key.</li>
+<li class="os-gnome" value="3"><strong class="os-name">Linux: GNOME.</strong> Press <span class="keycap">Super</span> and wait for the overview. Super is the Windows key.</li>
+<li class="os-kde" value="3"><strong class="os-name">Linux: KDE Plasma.</strong> Press <span class="keycap">Meta</span> and wait for the application menu. Meta is the Windows key.</li>
+<li class="os-tiling" value="3"><strong class="os-name">Linux: i3 or Sway.</strong> Press <span class="keycap">Mod</span> <span class="keycap">D</span> and wait for the launcher. Mod is usually the Windows key or Alt.</li>
+<li value="4">Type <span class="keycap">gimp</span> and press <span class="keycap">Enter</span>. GIMP opens.</li>
+<li>Press button B again, and connect the keypad.</li>
 </ol>
-<p>It also works for shortcuts inside an application, or for text that you type often.</p>
+<p class="os-windows"><strong>A faster way<span class="os-name"> on Windows</span>:</strong> Pin the application to the taskbar, and record <span class="keycap">Win</span> <span class="keycap">1</span> for the first one, <span class="keycap">Win</span> <span class="keycap">2</span> for the second one, and so on.</p>
+<p class="os-mac"><strong>A faster way<span class="os-name"> on macOS</span>:</strong> Make a shortcut that opens the application in the Shortcuts app, give it a key combination, and record that combination.</p>
+<p class="os-gnome"><strong>A faster way<span class="os-name"> on Linux: GNOME</span>:</strong> Pin the application to the dash, and record <span class="keycap">Super</span> <span class="keycap">1</span> for the first one, <span class="keycap">Super</span> <span class="keycap">2</span> for the second one, and so on.</p>
+<p class="os-kde"><strong>A faster way<span class="os-name"> on Linux: KDE Plasma</span>:</strong> Pin the application to the task manager, and record <span class="keycap">Meta</span> <span class="keycap">1</span> for the first one, <span class="keycap">Meta</span> <span class="keycap">2</span> for the second one, and so on.</p>
+<p class="os-tiling"><strong>A faster way<span class="os-name"> on Linux: i3 or Sway</span>:</strong> Add a line to your configuration, such as <code>bindsym $mod+F1 exec gimp</code>, and record <span class="keycap">Mod</span> <span class="keycap">F1</span>.</p>
+<p>If your normal keyboard has a numeric keypad, you can record all the keys on it, and connect the small one at the end.</p>
 <p class="hint">The logos belong to their projects. <a href="https://github.com/jespino/usb-keyboard-proxy/blob/main/docs/img/CREDITS.md">Credits and licenses</a></p></div>
 </div></section>
 

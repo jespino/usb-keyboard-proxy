@@ -1,4 +1,4 @@
-# Logos in keypad.webp
+# Logos in numpad.webp
 
 The names and logos belong to their projects, which are not related to this one.
 The logos were only resized, turned a little and given a white border.

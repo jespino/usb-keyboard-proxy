@@ -223,6 +223,7 @@ function run(name, script, { data, ...options } = {}) {
   return board.data();
 }
 
+const KEYPAD7 = 0x5f;
 const keys = (s) => [...s].map((c) => c.charCodeAt(0) - 93);
 function* click(board) { board.button = true; yield 60; board.button = false; yield 60; }
 function* typed({ kb, pc, errors }, want) {
@@ -340,9 +341,22 @@ for (const lowSpeed of [true, false]) {
     kb.attached = false;
     yield 200;
     yield* typed(t, 'a');
+    // Change the keyboard in the middle of a recording, as with a keypad.
+    const swap = function* () { kb.attached = false; yield 300; kb.attached = true; yield 1000; };
+    yield* swap();
+    yield* click(board);
+    kb.tap(0, KEYPAD7);
+    yield* typed(t, '');
+    yield* swap();
+    kb.tap(0, ...keys('gimp'));
+    yield* typed(t, 'gimp');
+    yield* click(board);
+    yield* swap();
+    kb.tap(0, KEYPAD7);
+    yield* typed(t, 'gimp');
   }, { data });
   run('after removing a macro', function* (t) {
-    t.kb.tap(0, F1, F2);
-    yield* typed(t, 'F1two');
+    t.kb.tap(0, F1, F2, KEYPAD7);
+    yield* typed(t, 'F1twogimp');
   }, { data: removed });
 }
