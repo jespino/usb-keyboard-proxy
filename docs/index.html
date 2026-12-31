@@ -14,7 +14,7 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
 <script>document.documentElement.dataset.board = /[?&]board=zero/.test(location.search) ? "zero" : "xiao"
-{ const p = navigator.userAgentData?.platform || navigator.platform || "", d = navigator.userAgent; document.documentElement.dataset.os = /mac|iphone|ipad/i.test(p) ? "mac" : /linux/i.test(p) && !/android/i.test(d) ? "gnome" : "windows" }</script>
+{ const p = navigator.userAgentData?.platform || navigator.platform || "", d = navigator.userAgent; document.documentElement.dataset.os = /mac|iphone|ipad/i.test(p) ? "mac" : /linux/i.test(p) && !/android/i.test(d) ? "desktop" : "windows" }</script>
 </head>
 <body>
 <div class="hero">
@@ -61,15 +61,14 @@
 <p>Put a sticker on each key of a numeric keypad, and open your applications with one press. Your main keyboard stays connected to the computer as always.</p>
 <h3>1. Record the macros with a full-size keyboard</h3>
 <p>Connect a USB keyboard that has a number pad to the box. Its number pad sends the same keys as the small keypad. For GIMP, for example:</p>
-<div class="bar" role="group" aria-label="Your system"><button class="btn" data-os="windows" aria-pressed="false">Windows</button><button class="btn" data-os="mac" aria-pressed="false">macOS</button><button class="btn" data-os="gnome" aria-pressed="false">Linux: GNOME</button><button class="btn" data-os="kde" aria-pressed="false">Linux: KDE Plasma</button><button class="btn" data-os="tiling" aria-pressed="false">Linux: i3 or Sway</button></div>
+<div class="bar" role="group" aria-label="Your system"><button class="btn" data-os="windows" aria-pressed="false">Windows</button><button class="btn" data-os="mac" aria-pressed="false">macOS</button><button class="btn" data-os="desktop" aria-pressed="false">Linux: GNOME or KDE</button><button class="btn" data-os="tiling" aria-pressed="false">Linux: i3 or Sway</button></div>
 <ol class="plain">
 <li>Press button B.</li>
 <li>Press <span class="keycap">4</span> on the number pad, the key with the GIMP sticker.</li>
 <li class="os-windows" value="3"><strong class="os-name">Windows.</strong> Press <span class="keycap">Win</span> and wait for the Start menu.</li>
 <li class="os-mac" value="3"><strong class="os-name">macOS.</strong> Press <span class="keycap">Cmd</span> <span class="keycap">Space</span> and wait for Spotlight. On a PC keyboard, Cmd is the Windows key.</li>
-<li class="os-gnome" value="3"><strong class="os-name">Linux: GNOME.</strong> Press <span class="keycap">Super</span> and wait for the overview. Super is the Windows key.</li>
-<li class="os-kde" value="3"><strong class="os-name">Linux: KDE Plasma.</strong> Press <span class="keycap">Meta</span> and wait for the application menu. Meta is the Windows key.</li>
-<li class="os-tiling" value="3"><strong class="os-name">Linux: i3 or Sway.</strong> Press <span class="keycap">Mod</span> <span class="keycap">D</span> and wait for the launcher. Mod is usually the Windows key or Alt.</li>
+<li class="os-desktop" value="3"><strong class="os-name">Linux: GNOME or KDE.</strong> Press <span class="keycap">Win</span> and wait for the overview or the menu.</li>
+<li class="os-tiling" value="3"><strong class="os-name">Linux: i3 or Sway.</strong> Press <span class="keycap">Win</span> <span class="keycap">D</span> and wait for the launcher. Your configuration may use <span class="keycap">Alt</span> <span class="keycap">D</span>.</li>
 <li value="4">Type <span class="keycap">gimp</span> and press <span class="keycap">Enter</span>. GIMP opens.</li>
 <li>Press button B again. Do the same for each application.</li>
 </ol>

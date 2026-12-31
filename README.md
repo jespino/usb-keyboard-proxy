@@ -79,11 +79,10 @@ the box, so its keys already work.
 |---|---|
 | **Windows** | <kbd>Win</kbd> |
 | **macOS** | <kbd>Cmd</kbd> <kbd>Space</kbd> |
-| **Linux: GNOME** | <kbd>Super</kbd> |
-| **Linux: KDE Plasma** | <kbd>Meta</kbd> |
-| **Linux: i3 or Sway** | <kbd>Mod</kbd> <kbd>D</kbd> |
+| **Linux: GNOME or KDE** | <kbd>Win</kbd> |
+| **Linux: i3 or Sway** | <kbd>Win</kbd> <kbd>D</kbd>, or <kbd>Alt</kbd> <kbd>D</kbd> in some configurations |
 
-Cmd, Super, Meta and usually Mod are the Windows key of a PC keyboard.
+On a PC keyboard, Cmd is the Windows key.
 
 ## Build your own
 
