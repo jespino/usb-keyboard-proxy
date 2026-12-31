@@ -75,13 +75,13 @@ for example:
 **Then, connect the keypad** to the box instead of the keyboard. The macros are saved in
 the box, so its keys already work.
 
-| System | Launcher | A faster way, without the launcher |
-|---|---|---|
-| **Windows** | <kbd>Win</kbd> | Pin the application to the taskbar, and record <kbd>Win</kbd> <kbd>1</kbd> for the first one, <kbd>Win</kbd> <kbd>2</kbd> for the second one, and so on. |
-| **macOS** | <kbd>Cmd</kbd> <kbd>Space</kbd> | Make a shortcut that opens the application in the Shortcuts app, give it a key combination, and record that combination. |
-| **Linux: GNOME** | <kbd>Super</kbd> | Pin the application to the dash, and record <kbd>Super</kbd> <kbd>1</kbd> for the first one, <kbd>Super</kbd> <kbd>2</kbd> for the second one, and so on. |
-| **Linux: KDE Plasma** | <kbd>Meta</kbd> | Pin the application to the task manager, and record <kbd>Meta</kbd> <kbd>1</kbd> for the first one, <kbd>Meta</kbd> <kbd>2</kbd> for the second one, and so on. |
-| **Linux: i3 or Sway** | <kbd>Mod</kbd> <kbd>D</kbd> | Add a line to your configuration, such as `bindsym $mod+F1 exec gimp`, and record <kbd>Mod</kbd> <kbd>F1</kbd>. |
+| System | Launcher |
+|---|---|
+| **Windows** | <kbd>Win</kbd> |
+| **macOS** | <kbd>Cmd</kbd> <kbd>Space</kbd> |
+| **Linux: GNOME** | <kbd>Super</kbd> |
+| **Linux: KDE Plasma** | <kbd>Meta</kbd> |
+| **Linux: i3 or Sway** | <kbd>Mod</kbd> <kbd>D</kbd> |
 
 Cmd, Super, Meta and usually Mod are the Windows key of a PC keyboard.
 
