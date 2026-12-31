@@ -55,35 +55,40 @@
 
 <section id="build" class="cool"><div class="wrap">
 <h2>Build your own</h2>
-<p>It is four wires, a small board and a printed case that closes without screws.</p>
+<p>It is four wires, a small board and a printed case that closes without screws. There is a case for each of these two boards. Choose yours:</p>
+<div class="bar" role="group" aria-label="Board"><button class="btn" data-board="xiao" aria-pressed="true">XIAO RP2040</button><button class="btn" data-board="zero" aria-pressed="false">RP2040-Zero</button></div>
 <div class="two part">
 <div><h3>What you need</h3>
 <ul>
-<li>A <a href="https://wiki.seeedstudio.com/XIAO-RP2040/">Seeed Studio XIAO RP2040</a></li>
+<li class="xiao">A <a href="https://wiki.seeedstudio.com/XIAO-RP2040/">Seeed Studio XIAO RP2040</a></li>
+<li class="zero">A <a href="https://www.waveshare.com/wiki/RP2040-Zero">Waveshare RP2040-Zero</a></li>
 <li>A USB-A socket on a small board with 4 pins. The case is made for one of 17.5 × 16.5 mm</li>
 <li>Four short wires and a soldering iron</li>
 <li>A USB-C data cable for the computer</li>
-<li>A 3D printer, or someone who has one. The case uses about 13 cm³ of plastic</li>
+<li>A 3D printer, or someone who has one. The case uses less than 14 cm³ of plastic</li>
 </ul>
 <p>The keyboard must be connected directly. Keyboards with a USB hub inside do not work.</p></div>
 <div><h3>Solder the wires</h3>
-<svg viewBox="0 0 560 300" role="img" aria-label="Wiring: VBUS to 5V, D minus to D9, D plus to D10 and GND to GND. The 3V3 pin is not connected."><path d="M130 60C250 60 310 50 430 50" fill="none" stroke="#1d2740" stroke-width="8"/><path d="M130 60C250 60 310 50 430 50" fill="none" stroke="#d8433b" stroke-width="5"/><path d="M130 115C250 115 310 230 430 230" fill="none" stroke="#1d2740" stroke-width="8"/><path d="M130 115C250 115 310 230 430 230" fill="none" stroke="#ffffff" stroke-width="5"/><path d="M130 170C250 170 310 185 430 185" fill="none" stroke="#1d2740" stroke-width="8"/><path d="M130 170C250 170 310 185 430 185" fill="none" stroke="#1f8a4c" stroke-width="5"/><path d="M130 225C250 225 310 95 430 95" fill="none" stroke="#1d2740" stroke-width="8"/><path d="M130 225C250 225 310 95 430 95" fill="none" stroke="#1d2740" stroke-width="5"/><rect x="8" y="25" width="126" height="235" rx="10" fill="#1f8a4c"/><rect x="426" y="25" width="126" height="235" rx="10" fill="#1d2740"/><g fill="#fff" font-size="17"><text x="120" y="66" text-anchor="end">VBUS</text><text x="120" y="121" text-anchor="end">D−</text><text x="120" y="176" text-anchor="end">D+</text><text x="120" y="231" text-anchor="end">GND</text><text x="440" y="56">5V</text><text x="440" y="101">GND</text><text x="440" y="146" opacity=".55">3V3</text><text x="440" y="191">D10</text><text x="440" y="236">D9</text></g><g fill="#1d2740" font-size="16" text-anchor="middle"><text x="71" y="286">USB-A module</text><text x="489" y="286">XIAO RP2040</text></g></svg>
-<p class="hint">Check the names printed on your module, because their order can change. A mistake with VBUS can damage the board.</p></div>
+<svg class="xiao" viewBox="0 0 560 300" role="img" aria-label="Wiring: VBUS to 5V, D minus to D9, D plus to D10 and GND to GND. The 3V3 pin is not connected."><path d="M130 60C250 60 310 50 430 50" fill="none" stroke="#1d2740" stroke-width="8"/><path d="M130 60C250 60 310 50 430 50" fill="none" stroke="#d8433b" stroke-width="5"/><path d="M130 115C250 115 310 230 430 230" fill="none" stroke="#1d2740" stroke-width="8"/><path d="M130 115C250 115 310 230 430 230" fill="none" stroke="#ffffff" stroke-width="5"/><path d="M130 170C250 170 310 185 430 185" fill="none" stroke="#1d2740" stroke-width="8"/><path d="M130 170C250 170 310 185 430 185" fill="none" stroke="#1f8a4c" stroke-width="5"/><path d="M130 225C250 225 310 95 430 95" fill="none" stroke="#1d2740" stroke-width="8"/><path d="M130 225C250 225 310 95 430 95" fill="none" stroke="#1d2740" stroke-width="5"/><rect x="8" y="25" width="126" height="235" rx="10" fill="#1f8a4c"/><rect x="426" y="25" width="126" height="235" rx="10" fill="#1d2740"/><g fill="#fff" font-size="17"><text x="120" y="66" text-anchor="end">VBUS</text><text x="120" y="121" text-anchor="end">D−</text><text x="120" y="176" text-anchor="end">D+</text><text x="120" y="231" text-anchor="end">GND</text><text x="440" y="56">5V</text><text x="440" y="101">GND</text><text x="440" y="146" opacity=".55">3V3</text><text x="440" y="191">D10</text><text x="440" y="236">D9</text></g><g fill="#1d2740" font-size="16" text-anchor="middle"><text x="71" y="286">USB-A module</text><text x="489" y="286">XIAO RP2040</text></g></svg>
+<svg class="zero" viewBox="0 0 560 300" role="img" aria-label="Wiring: VBUS to 5V, D minus to GP13, D plus to GP12 and GND to GND. The 3V3 pin is not connected."><path d="M130 60C250 60 310 50 430 50" fill="none" stroke="#1d2740" stroke-width="8"/><path d="M130 60C250 60 310 50 430 50" fill="none" stroke="#d8433b" stroke-width="5"/><path d="M130 115C250 115 310 185 430 185" fill="none" stroke="#1d2740" stroke-width="8"/><path d="M130 115C250 115 310 185 430 185" fill="none" stroke="#ffffff" stroke-width="5"/><path d="M130 170C250 170 310 230 430 230" fill="none" stroke="#1d2740" stroke-width="8"/><path d="M130 170C250 170 310 230 430 230" fill="none" stroke="#1f8a4c" stroke-width="5"/><path d="M130 225C250 225 310 95 430 95" fill="none" stroke="#1d2740" stroke-width="8"/><path d="M130 225C250 225 310 95 430 95" fill="none" stroke="#1d2740" stroke-width="5"/><rect x="8" y="25" width="126" height="235" rx="10" fill="#1f8a4c"/><rect x="426" y="25" width="126" height="235" rx="10" fill="#1d2740"/><g fill="#fff" font-size="17"><text x="120" y="66" text-anchor="end">VBUS</text><text x="120" y="121" text-anchor="end">D−</text><text x="120" y="176" text-anchor="end">D+</text><text x="120" y="231" text-anchor="end">GND</text><text x="440" y="56">5V</text><text x="440" y="101">GND</text><text x="440" y="146" opacity=".55">3V3</text><text x="440" y="191">GP13</text><text x="440" y="236">GP12</text></g><g fill="#1d2740" font-size="16" text-anchor="middle"><text x="71" y="286">USB-A module</text><text x="489" y="286">RP2040-Zero</text></g></svg>
+<p class="hint">Check the names printed on your module, because their order can change. A mistake with VBUS can damage the board.</p>
+<p class="hint zero"><strong>For the case:</strong> solder the GP13 wire from the top and leave the pad flat underneath, because the board rests on a support there.</p></div>
 </div>
 </div></section>
 
 <section><div class="wrap">
 <h2>Print the case</h2>
 <p>The base, the lid and two buttons that reach RESET and BOOT on the board.</p>
+<div class="bar" role="group" aria-label="Board"><button class="btn" data-board="xiao" aria-pressed="true">XIAO RP2040</button><button class="btn" data-board="zero" aria-pressed="false">RP2040-Zero</button></div>
 <div class="bar"><button class="btn" data-model="exploded" aria-pressed="true">Exploded view</button><button class="btn" data-model="print" aria-pressed="false">Ready to print</button>
 <span class="space"></span><button class="btn" data-zoom="out" aria-label="Zoom out">−</button><button class="btn" data-zoom="in" aria-label="Zoom in">+</button><button class="btn" data-zoom="reset">Reset view</button></div>
 <div class="viewer"><canvas tabindex="0" role="img" aria-label="3D model of the case"></canvas><p class="msg" role="status"></p></div>
 <p class="hint">Drag to turn the model. The boards in the exploded view are only a reference.</p>
-<div class="actions"><a class="btn main" href="stl/usb-keyboard-proxy-case-print.stl" download>Download the STL to print</a><a class="btn" href="https://github.com/jespino/usb-keyboard-proxy/blob/main/case/usbproxy-pio.tcad">See the TCAD source</a></div>
+<div class="actions"><a class="btn main xiao" href="stl/usb-keyboard-proxy-case-print.stl" download>Download the STL for the XIAO RP2040</a><a class="btn xiao" href="https://github.com/jespino/usb-keyboard-proxy/blob/main/case/usbproxy-pio.tcad">See the TCAD source</a><a class="btn main zero" href="stl/usb-keyboard-proxy-case-zero-print.stl" download>Download the STL for the RP2040-Zero</a><a class="btn zero" href="https://github.com/jespino/usb-keyboard-proxy/blob/main/case/usbproxy-zero.tcad">See the TCAD source</a></div>
 <div class="two part">
 <div><h3>Printing</h3>
 <ul>
-<li>The file has all the parts on one plate of 70 × 63 mm, in millimetres.</li>
+<li>The file has all the parts on one plate of 73 × 64 mm or less, in millimetres.</li>
 <li>They are already in position: the lid upside down and the buttons standing.</li>
 <li>If your module has another size, measure it and change the parameters at the top of the source, such as <code>usb_length</code> and <code>hole_spacing</code>.</li>
 <li>If a button stays pressed when you close the lid, increase <code>btn_play</code>.</li>
@@ -91,7 +96,7 @@
 <div><h3>Assembly</h3>
 <ol class="plain">
 <li>Flash the firmware and try it before you close the case.</li>
-<li>Put the XIAO in the base, with its USB-C port in the narrow opening.</li>
+<li>Put the board in the base, with its USB-C port in the narrow opening.</li>
 <li>Put the USB-A module on the two pegs, with the wires between both boards.</li>
 <li>Put the buttons in the lid from the inside, with the thin tip towards the board.</li>
 <li>Press the lid until it clicks. Button B is BOOT and R is RESET.</li>
@@ -102,16 +107,19 @@
 <section class="cool"><div class="wrap two">
 <div><h2>Flash the firmware</h2>
 <p>Install <a href="https://tinygo.org/getting-started/install/">TinyGo</a>, connect the board to your computer and run:</p>
-<pre tabindex="0"><code>git clone https://github.com/jespino/usb-keyboard-proxy
+<pre class="xiao" tabindex="0"><code>git clone https://github.com/jespino/usb-keyboard-proxy
 cd usb-keyboard-proxy
 tinygo flash -target=xiao-rp2040 .</code></pre>
+<pre class="zero" tabindex="0"><code>git clone https://github.com/jespino/usb-keyboard-proxy
+cd usb-keyboard-proxy
+tinygo flash -target=waveshare-rp2040-zero .</code></pre>
 <p>If TinyGo does not find the board, hold BOOT while you connect it and try again. Updates keep your macros.</p></div>
-<div><h2>Use another board</h2>
-<p>The Waveshare RP2040-Zero works too, with other pins. The printed case does not fit it.</p>
-<table><thead><tr><th>USB-A</th><th>XIAO RP2040</th><th>RP2040-Zero</th></tr></thead><tbody>
-<tr><td>VBUS</td><td>5V</td><td>5V</td></tr><tr><td>GND</td><td>GND</td><td>GND</td></tr>
-<tr><td>D+</td><td>D10</td><td>GPIO12</td></tr><tr><td>D−</td><td>D9</td><td>GPIO13</td></tr></tbody></table>
-<p>For the RP2040-Zero, use <code>-target=waveshare-rp2040-zero</code>.</p></div>
+<div><h2>Compare the boards</h2>
+<table><thead><tr><td></td><th>XIAO RP2040</th><th>RP2040-Zero</th></tr></thead><tbody>
+<tr><th>D+ pin</th><td>D10</td><td>GP12</td></tr>
+<tr><th>D− pin</th><td>D9</td><td>GP13</td></tr>
+<tr><th>Case</th><td>60 × 27 × 17 mm</td><td>62 × 28 × 17 mm</td></tr>
+<tr><th>Firmware tested on</th><td>An emulator</td><td>A real board</td></tr></tbody></table></div>
 </div></section>
 
 <section><div class="wrap two">

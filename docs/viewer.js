@@ -1,27 +1,34 @@
 // A small STL viewer. It paints each separate part of the model with its color.
 const COLORS = {
   lid: [0.95, 0.76, 0.31], base: [0.91, 0.51, 0.23], button: [0.85, 0.26, 0.23],
-  xiao: [0.2, 0.21, 0.24], usb: [0.12, 0.54, 0.3], metal: [0.74, 0.76, 0.8],
+  xiao: [0.2, 0.21, 0.24], zero: [0.13, 0.34, 0.68], usb: [0.12, 0.54, 0.3], metal: [0.74, 0.76, 0.8],
 };
 // Parts by number of triangles. Over the height `metal`, a board is its connectors.
 const MODELS = {
-  exploded: {
+  'xiao-exploded': {
     parts: ['lid', 'base', 'usb', 'button', 'button', 'xiao'], metal: { usb: 19.15, xiao: 18.75 },
     file: 'stl/usb-keyboard-proxy-case-exploded.stl', yaw: -0.75, pitch: 0.5,
     label: 'Exploded view of the case: base, XIAO RP2040 board, USB-A module, two buttons and lid',
   },
-  print: {
+  'xiao-print': {
     parts: ['lid', 'base', 'button', 'button'],
     file: 'stl/usb-keyboard-proxy-case-print.stl', yaw: -0.75, pitch: 0.75,
     label: 'Parts ready to print: base, lid upside down and two buttons',
   },
 };
+MODELS['zero-exploded'] = {
+  ...MODELS['xiao-exploded'], parts: ['lid', 'base', 'zero', 'usb', 'button', 'button'], metal: { usb: 19.15, zero: 18.65 },
+  file: 'stl/usb-keyboard-proxy-case-zero-exploded.stl',
+  label: 'Exploded view of the case: base, RP2040-Zero board, USB-A module, two buttons and lid',
+};
+MODELS['zero-print'] = { ...MODELS['xiao-print'], file: 'stl/usb-keyboard-proxy-case-zero-print.stl' };
 
 const root = document.querySelector('.viewer');
 const canvas = root.querySelector('canvas');
 const message = root.querySelector('.msg');
 const gl = canvas.getContext('webgl', { antialias: true });
 const loaded = {};
+let board = 'xiao', view = 'exploded', started = false;
 let current = null, yaw = 0, pitch = 0, zoom = 1, pending = false;
 
 function parse(buffer, model) {
@@ -129,9 +136,22 @@ function redraw() { if (!pending) { pending = true; requestAnimationFrame(draw);
 
 function reset() { ({ yaw, pitch } = MODELS[current]); zoom = 1; redraw(); }
 
-async function show(name) {
+function press(attribute, value) {
+  document.querySelectorAll(`button[data-${attribute}]`).forEach((b) => b.setAttribute('aria-pressed', b.dataset[attribute] === value));
+}
+
+// The board changes the wiring, the case and the commands of the page.
+function choose(name) {
+  board = name;
+  document.documentElement.dataset.board = name;
+  press('board', name);
+  if (started) show();
+}
+
+async function show() {
+  const name = `${board}-${view}`;
   current = name;
-  document.querySelectorAll('[data-model]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.model === name));
+  press('model', view);
   canvas.setAttribute('aria-label', MODELS[name].label + '. Use the arrow keys to turn it.');
   if (!loaded[name]) {
     message.textContent = 'Loading the model…';
@@ -157,6 +177,14 @@ async function show(name) {
 
 function turn(dx, dy) { yaw += dx; pitch = Math.max(-1.5, Math.min(1.5, pitch + dy)); redraw(); }
 function scale(f) { zoom = Math.max(0.5, Math.min(5, zoom * f)); redraw(); }
+
+document.querySelectorAll('button[data-board]').forEach((b) => b.addEventListener('click', () => {
+  // Keep the button in its place when the content over it changes its height.
+  const before = b.getBoundingClientRect().top;
+  choose(b.dataset.board);
+  scrollBy({ top: b.getBoundingClientRect().top - before, behavior: 'instant' });
+}));
+choose(new URLSearchParams(location.search).get('board') === 'zero' ? 'zero' : 'xiao');
 
 if (!gl) {
   message.textContent = 'This browser cannot show 3D models. You can still download the file.';
@@ -185,12 +213,12 @@ if (!gl) {
     e.preventDefault();
   });
   new ResizeObserver(redraw).observe(canvas);
-  document.querySelectorAll('[data-model]').forEach((b) => b.addEventListener('click', () => show(b.dataset.model)));
+  document.querySelectorAll('[data-model]').forEach((b) => b.addEventListener('click', () => { view = b.dataset.model; started = true; show(); }));
   document.querySelector('[data-zoom=in]').addEventListener('click', () => scale(1.25));
   document.querySelector('[data-zoom=out]').addEventListener('click', () => scale(0.8));
   document.querySelector('[data-zoom=reset]').addEventListener('click', reset);
   // Load the first model when it is about to be seen.
   new IntersectionObserver((entries, o) => {
-    if (entries.some((e) => e.isIntersecting)) { o.disconnect(); show('exploded'); }
+    if (entries.some((e) => e.isIntersecting)) { o.disconnect(); if (!started) { started = true; show(); } }
   }, { rootMargin: '600px' }).observe(root);
 }

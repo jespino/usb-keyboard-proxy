@@ -63,14 +63,23 @@ To use other pins or another RP2040 board, see the `board_*.go` files.
 
 ## Case
 
-`case/usbproxy-pio.tcad` is a 3D-printed case for the XIAO RP2040 and a USB-A
-module of 17.5 × 16.5 mm. [Download the STL](docs/stl/usb-keyboard-proxy-case-print.stl)
-or [see it in 3D](https://jespino.github.io/usb-keyboard-proxy/#build). After
-changing it, generate the files again:
+There is a 3D-printed case for each board, with a USB-A module of 17.5 × 16.5 mm.
+You can [see them in 3D](https://jespino.github.io/usb-keyboard-proxy/#build).
+
+| Board | Source | To print |
+| --- | --- | --- |
+| XIAO RP2040 | `case/usbproxy-pio.tcad` | [STL](docs/stl/usb-keyboard-proxy-case-print.stl) |
+| RP2040-Zero | `case/usbproxy-zero.tcad` | [STL](docs/stl/usb-keyboard-proxy-case-zero-print.stl) |
+
+In the RP2040-Zero case, the board rests on a support under GP13 (D−): solder that
+wire from the top and leave the pad flat underneath.
+
+After changing a case, generate its files again:
 
 ```sh
 for v in exploded print; do
   tcad build -D view=$v -o docs/stl/usb-keyboard-proxy-case-$v.stl case/usbproxy-pio.tcad
+  tcad build -D view=$v -o docs/stl/usb-keyboard-proxy-case-zero-$v.stl case/usbproxy-zero.tcad
 done
 ```
 
