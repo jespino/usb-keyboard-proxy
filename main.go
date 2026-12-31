@@ -44,7 +44,7 @@ func main() {
 			if err := serve(host, &engine, idle); err != nil {
 				println("keyboard:", err.Error())
 			}
-			engine.Release() // do not leave keys pressed
+			engine.Release(time.Now()) // do not leave keys pressed
 		}
 		for i := 0; i < 100; i++ {
 			idle()

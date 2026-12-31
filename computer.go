@@ -58,7 +58,7 @@ func (c *computer) update(e *macro.Engine, now time.Time) {
 		// The computer is suspended or has restarted. Keep only the current
 		// state, and replace the report that it has not read.
 		e.Drop()
-		if r, ok := e.Next(); ok {
+		if r, ok := e.Next(now); ok {
 			c.send(r, now)
 			// The computer may take the new report for a repetition of the
 			// old one and ignore it.
@@ -71,7 +71,7 @@ func (c *computer) update(e *macro.Engine, now time.Time) {
 		c.send(c.last, now)
 		return
 	}
-	if r, ok := e.Next(); ok {
+	if r, ok := e.Next(now); ok {
 		c.send(r, now)
 	}
 }

@@ -10,4 +10,5 @@ const (
 
 	pinLED      = machine.NEOPIXEL
 	pinLEDPower = machine.NEOPIXEL_POWER
+	ledRGB      = false
 )

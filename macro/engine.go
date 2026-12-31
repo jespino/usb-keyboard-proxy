@@ -2,6 +2,8 @@
 // receives the reports of the keyboard and decides the reports for the computer.
 package macro
 
+import "time"
+
 // Report is a boot keyboard report: modifiers, a reserved byte and up to 6 keys.
 type Report [8]byte
 
@@ -17,12 +19,23 @@ const (
 	maxQueue = 32
 )
 
+// Pauses are recorded because some programs need time before the next key, such
+// as a launcher that opens with a key combination. Short ones are only the
+// rhythm of typing.
+const (
+	pause     = 0 // it is not a key: the next byte is the time, in pauseUnit
+	pauseUnit = 20 * time.Millisecond
+	minPause  = 200 * time.Millisecond
+	maxPause  = 255 * pauseUnit
+)
+
 // Macro is a key and what it types.
 type Macro struct {
 	Modifiers uint8 // that must be held with the key
 	Key       uint8
 	// Keys has the usages of the keys that change, in order. Each one is a
-	// press if the key was released, and a release if it was pressed.
+	// press if the key was released, and a release if it was pressed. A 0 is a
+	// pause, and the next byte is its time in units of 20 ms.
 	Keys []byte
 }
 
@@ -59,12 +72,14 @@ type Engine struct {
 	recording Macro
 	pressed   []byte
 	overflow  bool
+	changed   time.Time // last recorded change
 
 	// Output.
 	queue   []item
-	playing []byte // rest of the macro
-	base    Report // keys held on the keyboard during the macro
-	played  Report // keys held by the macro
+	playing []byte    // rest of the macro
+	resume  time.Time // end of the pause
+	base    Report    // keys held on the keyboard during the macro
+	played  Report    // keys held by the macro
 	last    Report
 }
 
@@ -108,34 +123,34 @@ func (e *Engine) Click() (macros []Macro, changed bool, err error) {
 func (e *Engine) Ready() bool { return len(e.queue) < maxQueue }
 
 // Update processes a report of the keyboard.
-func (e *Engine) Update(in Report) {
+func (e *Engine) Update(in Report, now time.Time) {
 	if in[2] == errorRollOver {
 		return // the keyboard does not know which keys are held
 	}
 	for i, h := range e.held {
 		if h.key != 0 && !contains(in[2:], h.key) {
 			e.held[i] = heldKey{}
-			e.record(h.key, false)
+			e.record(h.key, false, now)
 		}
 	}
 	for i := uint8(0); i < 8; i++ {
 		if bit := uint8(1) << i; (e.modifiers^in[0])&bit != 0 {
-			e.record(firstModifier+i, in[0]&bit != 0)
+			e.record(firstModifier+i, in[0]&bit != 0, now)
 		}
 	}
 	e.modifiers = in[0]
 	for _, k := range in[2:] {
 		if k != 0 && !e.isHeld(k) {
-			e.press(k)
+			e.press(k, now)
 		}
 	}
 	e.pass()
 }
 
 // Release processes the disconnection of the keyboard.
-func (e *Engine) Release() { e.Update(Report{}) }
+func (e *Engine) Release(now time.Time) { e.Update(Report{}, now) }
 
-func (e *Engine) press(k uint8) {
+func (e *Engine) press(k uint8, now time.Time) {
 	switch e.mode {
 	case Choosing:
 		e.recording = Macro{Modifiers: e.modifiers, Key: k}
@@ -153,7 +168,7 @@ func (e *Engine) press(k uint8) {
 			}
 		}
 	}
-	e.record(k, true)
+	e.record(k, true, now)
 	e.hold(k, false)
 	e.pass() // one report for each key, to keep their order
 }
@@ -161,7 +176,7 @@ func (e *Engine) press(k uint8) {
 func (e *Engine) run(m Macro) {
 	// If a key of the macro is already held, it has to be released first.
 	for i := range e.held {
-		if contains(m.Keys, e.held[i].key) {
+		if m.uses(e.held[i].key) {
 			e.held[i].muted = true
 		}
 	}
@@ -174,12 +189,12 @@ func (e *Engine) run(m Macro) {
 
 // record adds a change to the recording. Keys pressed before it started are
 // not a part of it.
-func (e *Engine) record(k uint8, press bool) {
+func (e *Engine) record(k uint8, press bool, now time.Time) {
 	if e.mode != Recording {
 		return
 	}
 	if press {
-		if len(e.recording.Keys)+len(e.pressed)+2 > maxKeys {
+		if len(e.recording.Keys)+len(e.pressed)+4 > maxKeys {
 			e.overflow = true
 			return
 		}
@@ -194,7 +209,26 @@ func (e *Engine) record(k uint8, press bool) {
 		}
 		e.pressed = append(e.pressed[:i], e.pressed[i+1:]...)
 	}
+	if d := now.Sub(e.changed); len(e.recording.Keys) > 0 && d >= minPause {
+		if d > maxPause {
+			d = maxPause
+		}
+		e.recording.Keys = append(e.recording.Keys, pause, uint8(d/pauseUnit))
+	}
+	e.changed = now
 	e.recording.Keys = append(e.recording.Keys, k)
+}
+
+// uses reports whether the macro presses the key.
+func (m *Macro) uses(k uint8) bool {
+	for i := 0; i < len(m.Keys); i++ {
+		if m.Keys[i] == pause {
+			i++
+		} else if m.Keys[i] == k {
+			return true
+		}
+	}
+	return false
 }
 
 func (e *Engine) hold(k uint8, muted bool) {
@@ -228,10 +262,18 @@ func (e *Engine) current() (r Report) {
 
 func (e *Engine) pass() { e.queue = append(e.queue, item{report: e.current()}) }
 
-// Next returns the next report for the computer, if there is any.
-func (e *Engine) Next() (Report, bool) {
+// Next returns the next report for the computer, if there is any now.
+func (e *Engine) Next(now time.Time) (Report, bool) {
 	for {
 		var r Report
+		if now.Before(e.resume) {
+			return Report{}, false
+		}
+		if len(e.playing) > 1 && e.playing[0] == pause {
+			e.resume = now.Add(time.Duration(e.playing[1]) * pauseUnit)
+			e.playing = e.playing[2:]
+			continue
+		}
 		if len(e.playing) > 0 {
 			toggle(&e.played, e.playing[0])
 			e.playing = e.playing[1:]
@@ -261,6 +303,7 @@ func (e *Engine) Next() (Report, bool) {
 func (e *Engine) Drop() {
 	e.queue = e.queue[:0]
 	e.playing = nil
+	e.resume = time.Time{}
 	e.pass()
 }
 

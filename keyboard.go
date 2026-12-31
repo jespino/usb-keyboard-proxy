@@ -80,7 +80,7 @@ func serve(host *usbhost.Host, engine *macro.Engine, idle func()) error {
 		case n >= len(macro.Report{}):
 			var r macro.Report
 			copy(r[:], buf[:])
-			engine.Update(r)
+			engine.Update(r, time.Now())
 		}
 	}
 	return usbhost.ErrDisconnected

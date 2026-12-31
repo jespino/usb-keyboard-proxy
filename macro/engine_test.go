@@ -3,6 +3,7 @@ package macro
 import (
 	"strings"
 	"testing"
+	"time"
 )
 
 const (
@@ -26,19 +27,20 @@ type bench struct {
 	Engine
 	seen Report
 	text string
+	now  time.Time
 }
 
 // send sends reports of the keyboard, and the computer reads the results.
 func (b *bench) send(in ...Report) {
 	for _, r := range in {
-		b.Update(r)
+		b.Update(r, b.now)
 	}
 	b.read()
 }
 
 func (b *bench) read() {
 	for {
-		r, ok := b.Next()
+		r, ok := b.Next(b.now)
 		if !ok {
 			return
 		}
@@ -237,15 +239,15 @@ func TestTooLong(t *testing.T) {
 func TestDrop(t *testing.T) {
 	b := &bench{t: t}
 	b.record(keys(0, f1), func() { b.tap("abc") })
-	b.Update(keys(0, f1))
-	b.Next()
-	b.Next()
-	b.Update(keys(0, f1, a('x')))
+	b.Update(keys(0, f1), b.now)
+	b.Next(b.now)
+	b.Next(b.now)
+	b.Update(keys(0, f1, a('x')), b.now)
 	b.Drop()
-	if r, ok := b.Next(); !ok || r != keys(0, a('x')) {
+	if r, ok := b.Next(b.now); !ok || r != keys(0, a('x')) {
 		t.Errorf("got % x", r)
 	}
-	b.Release()
+	b.Release(b.now)
 	b.read()
 	if b.seen != (Report{}) {
 		t.Error("keys left pressed")
@@ -258,11 +260,56 @@ func TestReady(t *testing.T) {
 		if i > maxQueue {
 			t.Fatal("no limit")
 		}
-		e.Update(keys(0, a('a')))
+		e.Update(keys(0, a('a')), time.Time{})
 	}
-	for ok := true; ok; _, ok = e.Next() {
+	for ok := true; ok; _, ok = e.Next(time.Time{}) {
 	}
 	if !e.Ready() {
 		t.Error("still full")
+	}
+}
+
+func TestPauses(t *testing.T) {
+	const ms = time.Millisecond
+	b := &bench{t: t, now: time.Unix(1, 0)}
+	wait := func(d time.Duration) { b.now = b.now.Add(d) }
+	b.record(keys(0, f1), func() {
+		wait(time.Second) // before the first key: not recorded
+		b.tap("a")
+		wait(150 * ms) // short: not recorded
+		b.tap("b")
+		wait(400 * ms)
+		b.tap("c")
+		wait(time.Hour)
+		b.tap("d")
+		wait(time.Second) // after the last key: not recorded
+	})
+	b.send(keys(0, f1), Report{})
+	b.typed("ab")
+	b.tap("x") // keys wait for the end of the macro
+	wait(390 * ms)
+	b.typed("")
+	wait(10 * ms)
+	b.typed("c")
+	wait(maxPause - ms)
+	b.typed("")
+	wait(ms)
+	b.typed("dx")
+	if b.seen != (Report{}) {
+		t.Error("keys left pressed")
+	}
+}
+
+// The time of a pause must not be taken for a key.
+func TestPauseIsNotKey(t *testing.T) {
+	b := &bench{t: t, now: time.Unix(1, 0)}
+	b.record(keys(0, f1), func() {
+		b.tap("a")
+		b.now = b.now.Add(time.Duration(a('x')) * pauseUnit)
+		b.tap("b")
+	})
+	b.send(keys(0, a('x')), keys(0, a('x'), f1))
+	if b.seen != keys(0, a('x')) {
+		t.Errorf("x was released: % x", b.seen)
 	}
 }

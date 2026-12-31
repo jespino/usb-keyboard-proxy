@@ -1,12 +1,13 @@
 # usb-keyboard-proxy
 
 A USB keyboard proxy with macros for the
-[Seeed Studio XIAO RP2040](https://wiki.seeedstudio.com/XIAO-RP2040/), written
-in Go with [TinyGo](https://tinygo.org/). Connect it between a keyboard and a
+[Seeed Studio XIAO RP2040](https://wiki.seeedstudio.com/XIAO-RP2040/) and the
+Waveshare RP2040-Zero, written in Go with [TinyGo](https://tinygo.org/). Connect it between a keyboard and a
 computer: keys pass through, and you can record a macro on any of them with the
 button of the board. No software is needed on the computer.
 
-**Status: tested in an emulator, not on a real board yet.**
+**Status:** works on a real RP2040-Zero. The XIAO RP2040 version has the same code
+with other pins, and so far it has only been tested in an emulator.
 
 ## Record a macro
 
@@ -32,8 +33,10 @@ Details:
 - The key can have modifiers: a macro on Ctrl+F1 does not change F1. Left and
   right modifiers are different. A modifier alone cannot run a macro.
 - Macros do not run other macros, nor while you are recording.
-- A macro is typed as fast as the computer reads it, without the pauses that you
-  made. It runs once, even if you hold the key.
+- A macro is typed as fast as the computer reads it, but pauses of more than
+  0.2 seconds are kept, up to 5 seconds. If a combination opens something, such
+  as a launcher, wait until you see it before you type.
+- A macro runs once, even if you hold the key.
 - Macros are stored in the flash memory. They survive power cuts and firmware
   updates.
 - **Macros are not encrypted.** Do not record passwords: anyone with the board
@@ -41,25 +44,26 @@ Details:
 
 ## Wiring
 
-Connect a USB-A socket to the XIAO. The four pins are on the same side:
+Connect a USB-A socket to the board:
 
-| USB-A | XIAO RP2040 |
-|---|---|
-| VBUS | 5V |
-| GND | GND |
-| D+ | D10 (GPIO3) |
-| D− | D9 (GPIO4) |
+| USB-A | XIAO RP2040 | RP2040-Zero |
+|---|---|---|
+| VBUS | 5V | 5V |
+| GND | GND | GND |
+| D+ | D10 (GPIO3) | GPIO12 |
+| D− | D9 (GPIO4) | GPIO13 |
 
 With short wires you need no other parts. For a permanent board, see the
 [guide of the USB driver](https://jespino.github.io/tinygo-pio-usb/guide.html#wiring).
-To use other pins or another RP2040 board, see `board_xiao_rp2040.go`.
+To use other pins or another RP2040 board, see the `board_*.go` files.
 
 ## Install
 
 ```sh
 git clone https://github.com/jespino/usb-keyboard-proxy
 cd usb-keyboard-proxy
-tinygo flash -target=xiao-rp2040 .
+tinygo flash -target=xiao-rp2040 .            # or
+tinygo flash -target=waveshare-rp2040-zero .
 ```
 
 If TinyGo does not find the board, hold BOOT while you connect it and try again.

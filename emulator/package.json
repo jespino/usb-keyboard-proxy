@@ -2,6 +2,6 @@
   "name": "usb-keyboard-proxy-emulator",
   "private": true,
   "type": "module",
-  "scripts": { "test": "node run.js" },
+  "scripts": { "test": "node run.js && BOARD=waveshare-rp2040-zero node run.js" },
   "dependencies": { "rp2040js": "1.4.4" }
 }

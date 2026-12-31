@@ -1,4 +1,4 @@
-// Runs the firmware in an emulated XIAO RP2040, with a simulated keyboard,
+// Runs the firmware in an emulated board (BOARD=xiao-rp2040 by default), with a simulated keyboard,
 // computer, BOOT button, RGB LED and flash memory.
 import { execFileSync } from 'node:child_process';
 import { chmodSync, copyFileSync, mkdirSync } from 'node:fs';
@@ -16,7 +16,9 @@ for (const f of ['simulate.js', 'usbdevice.js', 'pio.js']) {
 const { build, CLOCK, simulate } = await import('./driver/simulate.js');
 const { USBDevice } = await import('./driver/usbdevice.js');
 
-const CTRL = 1, SHIFT = 2, F1 = 0x3a, F2 = 0x3b;
+const TARGET = process.env.BOARD ?? 'xiao-rp2040';
+const hardware = { 'xiao-rp2040': { pin: 3 }, 'waveshare-rp2040-zero': { pin: 12, rgb: true } }[TARGET];
+const CTRL = 1, SHIFT = 2, F1 = 0x3a, F2 = 0x3b, F3 = 0x3c;
 const FLASH_SIZE = 2 << 20, DATA = FLASH_SIZE - (32 << 10);
 
 class Keyboard extends USBDevice {
@@ -51,6 +53,8 @@ class Keyboard extends USBDevice {
 class Computer {
   constructor(mcu) {
     const usb = mcu.usbCtrl;
+    this.clock = mcu.clock;
+    this.times = []; // of each report, in ms
     this.text = '';
     this.last = [0, 0, 0, 0, 0, 0, 0, 0];
     this.configured = false;
@@ -94,6 +98,7 @@ class Computer {
     };
   }
   receive(r) {
+    this.times.push(this.clock.nanos / 1e6);
     for (const k of r.slice(2)) {
       if (!k || this.last.slice(2).includes(k)) continue;
       const c = k === F1 ? 'F1' : k === F2 ? 'F2' : String.fromCharCode(93 + k);
@@ -103,7 +108,7 @@ class Computer {
   }
 }
 
-// Board emulates what is around the RP2040 in the XIAO.
+// Board emulates what is around the RP2040.
 class Board {
   constructor(mcu, data) {
     this.colors = [];
@@ -140,7 +145,8 @@ class Board {
       readUint32: (o) => (o === 4 ? 0x0f000f00 : 0), // FSTAT: FIFOs empty
       writeUint32Atomic: (o, v) => {
         if (o !== 0x10) return;
-        const [g, r, b] = [v >>> 24, v >>> 16 & 255, v >>> 8 & 255];
+        let [g, r, b] = [v >>> 24, v >>> 16 & 255, v >>> 8 & 255];
+        if (hardware.rgb) [r, g] = [g, r];
         this.colors.push(r && g ? 'yellow' : r ? 'red' : g ? 'green' : b ? 'blue' : 'off');
       },
     };
@@ -184,14 +190,14 @@ class Board {
   }
 }
 
-const elf = build('xiao-rp2040', 'usb', '..');
+const elf = build(TARGET, 'usb', '..');
 
 // run executes a script, which yields conditions to wait for.
 function run(name, script, { data, ...options } = {}) {
   const kb = new Keyboard(options);
   let pc, board, ms = 0;
   const { errors } = simulate(elf, kb, {
-    pin: 3,
+    pin: hardware.pin,
     limit: 8,
     done: () => false,
     setup: (mcu, finish) => {
@@ -234,7 +240,7 @@ function led(board, errors, want) {
 for (const lowSpeed of [true, false]) {
   const speed = lowSpeed ? 'low speed' : 'full speed';
   const data = run(`record and run, ${speed}`, function* (t) {
-    const { kb, board, errors } = t;
+    const { kb, pc, board, errors } = t;
     kb.tap(0, ...keys('abc'), F1);
     yield* typed(t, 'abcF1');
     board.colors.length = 0;
@@ -265,6 +271,21 @@ for (const lowSpeed of [true, false]) {
     yield* click(board);
     kb.tap(0, F2, F1);
     yield* typed(t, 'twohi^vX');
+
+    // Pauses are kept, for example to wait for a launcher to open.
+    yield* click(board);
+    kb.tap(0, F3);
+    kb.tap(0, ...keys('d'));
+    yield 500;
+    kb.tap(0, ...keys('e'));
+    yield* typed(t, 'de');
+    yield* click(board);
+    pc.times = [];
+    kb.tap(0, F3);
+    yield 700;
+    yield* typed(t, 'de');
+    const gap = pc.times[2] - pc.times[1];
+    if (pc.times.length !== 4 || gap < 440 || gap > 520) errors.push(`pause: reports at ${pc.times}`);
   }, { lowSpeed });
 
   if (!lowSpeed) continue;

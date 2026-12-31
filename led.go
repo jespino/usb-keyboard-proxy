@@ -32,9 +32,11 @@ type led struct {
 }
 
 func (l *led) configure() error {
-	pinLEDPower.Configure(machine.PinConfig{Mode: machine.PinOutput})
-	pinLEDPower.High()
-	time.Sleep(time.Millisecond)
+	if pinLEDPower != machine.NoPin {
+		pinLEDPower.Configure(machine.PinConfig{Mode: machine.PinOutput})
+		pinLEDPower.High()
+		time.Sleep(time.Millisecond)
+	}
 	ws, err := piolib.NewWS2812B(pio.PIO1.StateMachine(0), pinLED)
 	if err != nil {
 		return err
@@ -64,6 +66,9 @@ func (l *led) update(mode macro.Mode, now time.Time) {
 	}
 	if c != l.now && l.ws != nil {
 		l.now = c
+		if ledRGB {
+			c.r, c.g = c.g, c.r // PutRGB sends green first
+		}
 		l.ws.PutRGB(c.r, c.g, c.b)
 	}
 }
