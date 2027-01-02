@@ -6,30 +6,23 @@ function system(name) {
 document.querySelectorAll('button[data-os]').forEach((b) => b.addEventListener('click', () => system(b.dataset.os)));
 system(document.documentElement.dataset.os);
 
-// A small STL viewer. It paints each separate part of the model with its color.
-const COLORS = {
-  lid: [0.95, 0.76, 0.31], base: [0.91, 0.51, 0.23], button: [0.85, 0.26, 0.23],
-  xiao: [0.2, 0.21, 0.24], zero: [0.13, 0.34, 0.68], usb: [0.12, 0.54, 0.3], metal: [0.74, 0.76, 0.8],
-};
-// Parts by number of triangles. Over the height `metal`, a board is its connectors.
+// A small STL viewer. The exploded views have the color of each triangle. The
+// plates to print do not: their parts are known by their number of triangles.
+const COLORS = { lid: [0.95, 0.76, 0.31], base: [0.91, 0.51, 0.23], button: [0.85, 0.26, 0.23] };
+const PARTS = ['lid', 'base', 'button', 'button'];
+const exploded = (name, file) => ({
+  file, yaw: -0.75, pitch: 0.5,
+  label: `Exploded view of the case: base, ${name} board, USB-A module, four wires, two buttons and lid`,
+});
+const print = (file) => ({
+  file, yaw: -0.75, pitch: 0.75, label: 'Parts ready to print: base, lid upside down and two buttons',
+});
 const MODELS = {
-  'xiao-exploded': {
-    parts: ['lid', 'base', 'button', 'usb', 'button', 'xiao'], metal: { usb: 19.15, xiao: 18.75 },
-    file: 'stl/the-tup-case-exploded.stl', yaw: -0.75, pitch: 0.5,
-    label: 'Exploded view of the case: base, XIAO RP2040 board, USB-A module, two buttons and lid',
-  },
-  'xiao-print': {
-    parts: ['lid', 'base', 'button', 'button'],
-    file: 'stl/the-tup-case-print.stl', yaw: -0.75, pitch: 0.75,
-    label: 'Parts ready to print: base, lid upside down and two buttons',
-  },
+  'xiao-exploded': exploded('XIAO RP2040', 'stl/the-tup-case-exploded.stl'),
+  'zero-exploded': exploded('RP2040-Zero', 'stl/the-tup-case-zero-exploded.stl'),
+  'xiao-print': print('stl/the-tup-case-print.stl'),
+  'zero-print': print('stl/the-tup-case-zero-print.stl'),
 };
-MODELS['zero-exploded'] = {
-  ...MODELS['xiao-exploded'], parts: ['lid', 'base', 'zero', 'button', 'usb', 'button'], metal: { usb: 19.15, zero: 18.65 },
-  file: 'stl/the-tup-case-zero-exploded.stl',
-  label: 'Exploded view of the case: base, RP2040-Zero board, USB-A module, two buttons and lid',
-};
-MODELS['zero-print'] = { ...MODELS['xiao-print'], file: 'stl/the-tup-case-zero-print.stl' };
 
 const root = document.querySelector('.viewer');
 const canvas = root.querySelector('canvas');
@@ -42,6 +35,7 @@ let current = null, yaw = 0, pitch = 0, zoom = 1, pending = false;
 function parse(buffer, model) {
   const v = new DataView(buffer), count = v.getUint32(80, true);
   if (buffer.byteLength < 84 + count * 50) throw new Error('incomplete file');
+  const colored = new TextDecoder('latin1').decode(new Uint8Array(buffer, 0, 80)).includes('COLOR=');
   const points = new Float32Array(count * 9), ids = new Uint32Array(count * 3), index = new Map(), parent = [];
   const find = (a) => { while (parent[a] !== a) a = parent[a] = parent[parent[a]]; return a; };
   for (let t = 0; t < count; t++) {
@@ -59,36 +53,83 @@ function parse(buffer, model) {
   }
   const sizes = new Map();
   for (let t = 0; t < count; t++) { const r = find(ids[t * 3]); sizes.set(r, (sizes.get(r) || 0) + 1); }
-  const names = new Map([...sizes].sort((a, b) => b[1] - a[1]).map(([r], i) => [r, model.parts[i] || 'metal']));
+  const colors = new Map([...sizes].sort((a, b) => b[1] - a[1]).map(([r], i) => [r, COLORS[PARTS[i]] || COLORS.base]));
 
   const min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity];
   points.forEach((x, i) => { min[i % 3] = Math.min(min[i % 3], x); max[i % 3] = Math.max(max[i % 3], x); });
   const center = min.map((x, i) => (x + max[i]) / 2);
-  const data = new Float32Array(count * 27), normals = new Float32Array(count * 3);
+  const data = new Float32Array(count * 27), normals = new Float32Array(count * 3), thin = new Uint8Array(count);
   for (let t = 0; t < count; t++) {
     const p = points.subarray(t * 9, t * 9 + 9);
     const u = [p[3] - p[0], p[4] - p[1], p[5] - p[2]], w = [p[6] - p[0], p[7] - p[1], p[8] - p[2]];
     const n = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]];
     const l = Math.hypot(...n) || 1;
     normals.set(n.map((x) => x / l), t * 3);
-    let name = names.get(find(ids[t * 3]));
-    if (model.metal?.[name] && Math.max(p[2], p[5], p[8]) > model.metal[name]) name = 'metal';
+    const long = Math.max(Math.hypot(...u), Math.hypot(...w), Math.hypot(p[6] - p[3], p[7] - p[4], p[8] - p[5]));
+    thin[t] = l < long * Math.max(long * 0.02, 0.02) ? 1 : 0; // l is twice the area
+    const c = v.getUint16(84 + t * 50 + 48, true); // 5 bits for each of red, green and blue
+    const color = colored ? [c & 31, c >> 5 & 31, c >> 10 & 31].map((x) => x / 31) : colors.get(find(ids[t * 3]));
     for (let k = 0; k < 3; k++) {
       data.set([p[k * 3] - center[0], p[k * 3 + 1] - center[1], p[k * 3 + 2] - center[2],
-        n[0] / l, n[1] / l, n[2] / l, ...COLORS[name]], t * 27 + k * 9);
+        n[0] / l, n[1] / l, n[2] / l, ...color], t * 27 + k * 9);
     }
   }
   // Lines where two faces make a corner, but not between the faces of a curve.
-  const lines = [], open = new Map();
+  // First, the sides of the triangles that may be one.
+  const dot = (a, b) => normals[a * 3] * normals[b * 3] + normals[a * 3 + 1] * normals[b * 3 + 1] + normals[a * 3 + 2] * normals[b * 3 + 2];
+  const sides = new Map(), maybe = [];
   for (let t = 0; t < count; t++) {
     for (let k = 0; k < 3; k++) {
-      const i = t * 3 + k, j = t * 3 + (k + 1) % 3, a = ids[i], b = ids[j];
-      const key = Math.min(a, b) * parent.length + Math.max(a, b), other = open.get(key);
-      if (other === undefined) { open.set(key, t); continue; }
-      open.delete(key);
-      const dot = [0, 1, 2].reduce((sum, d) => sum + normals[t * 3 + d] * normals[other * 3 + d], 0);
-      if (dot < CORNER) for (const v of [i, j]) for (let d = 0; d < 3; d++) lines.push(points[v * 3 + d] - center[d]);
+      const a = ids[t * 3 + k], b = ids[t * 3 + (k + 1) % 3], side = Math.min(a, b) * parent.length + Math.max(a, b);
+      const first = sides.get(side);
+      if (first === undefined) sides.set(side, [t, false]);
+      else if (!first[1] && (thin[t] || thin[first[0]] || dot(t, first[0]) < CORNER)) { first[1] = true; maybe.push(t * 9 + k * 3, t * 9 + (k + 1) % 3 * 3); }
     }
+  }
+  // The direction of a very thin triangle is not reliable, so check that two of
+  // the other ones meet there. The grid has the triangles near each place.
+  const CELL = 1.5, NEAR = 0.03, grid = new Map();
+  const cell = (x, d) => Math.floor((x - min[d]) / CELL) + 1;
+  const place = (x, y, z) => (x * 1024 + y) * 1024 + z;
+  for (let t = 0; t < count; t++) {
+    if (thin[t]) continue;
+    const p = points.subarray(t * 9, t * 9 + 9);
+    const [from, to] = [[Math.min, -NEAR], [Math.max, NEAR]].map(([f, more]) => [0, 1, 2].map((d) => cell(f(p[d], p[d + 3], p[d + 6]) + more, d)));
+    for (let x = from[0]; x <= to[0]; x++) for (let y = from[1]; y <= to[1]; y++) for (let z = from[2]; z <= to[2]; z++) {
+      const at = place(x, y, z), list = grid.get(at);
+      if (list) list.push(t); else grid.set(at, [t]);
+    }
+  }
+  // Is the point q on the triangle t, or almost?
+  const touches = (t, q) => {
+    const n = normals.subarray(t * 3, t * 3 + 3), p = points.subarray(t * 9, t * 9 + 9);
+    if (Math.abs(n[0] * (q[0] - p[0]) + n[1] * (q[1] - p[1]) + n[2] * (q[2] - p[2])) > NEAR) return false;
+    // The margin of a sharp triangle goes far past its tip, so check its box too.
+    for (let d = 0; d < 3; d++) {
+      if (q[d] < Math.min(p[d], p[d + 3], p[d + 6]) - NEAR || q[d] > Math.max(p[d], p[d + 3], p[d + 6]) + NEAR) return false;
+    }
+    for (let a = 0; a < 9; a += 3) {
+      const b = (a + 3) % 9, e = [p[b] - p[a], p[b + 1] - p[a + 1], p[b + 2] - p[a + 2]];
+      const out = [e[1] * n[2] - e[2] * n[1], e[2] * n[0] - e[0] * n[2], e[0] * n[1] - e[1] * n[0]];
+      if (out[0] * (q[0] - p[a]) + out[1] * (q[1] - p[a + 1]) + out[2] * (q[2] - p[a + 2]) > NEAR * Math.hypot(...e)) return false;
+    }
+    return true;
+  };
+  const corner = (q) => {
+    let first = -1;
+    for (const t of grid.get(place(cell(q[0], 0), cell(q[1], 1), cell(q[2], 2))) || []) {
+      if (first >= 0 && dot(first, t) >= CORNER) continue;
+      if (!touches(t, q)) continue;
+      if (first >= 0) return true;
+      first = t;
+    }
+    return false;
+  };
+  const lines = [];
+  for (let i = 0; i < maybe.length; i += 2) {
+    const a = points.subarray(maybe[i], maybe[i] + 3), b = points.subarray(maybe[i + 1], maybe[i + 1] + 3);
+    if (![0.5, 0.1, 0.9].every((f) => corner([0, 1, 2].map((d) => a[d] + (b[d] - a[d]) * f)))) continue;
+    for (const v of [a, b]) for (let d = 0; d < 3; d++) lines.push(v[d] - center[d]);
   }
   const m = { data, lines: new Float32Array(lines), count: count * 3, radius: Math.hypot(...max.map((x, i) => x - min[i])) / 2 };
   // Size of the first view, to fit it in the canvas.

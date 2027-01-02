@@ -156,15 +156,8 @@ If TinyGo does not find the board, hold BOOT while you connect it and try again.
 - With short wires you need no other parts. For a permanent board, see the
   [guide of the USB driver](https://jespino.github.io/tinygo-pio-usb/guide.html#wiring).
 - The cases are for a USB-A module of 17.5 × 16.5 mm. For another one, use TCAD Studio as
-  above, or change the parameters at the top of the source and generate the files again
-  with its `tcad` command:
-
-```sh
-for v in exploded print; do
-  tcad build -D view=$v -o docs/stl/the-tup-case-$v.stl case/the-tup-pio.tcad
-  tcad build -D view=$v -o docs/stl/the-tup-case-zero-$v.stl case/the-tup-zero.tcad
-done
-```
+  above, or change the parameters at the top of the source and run `case/build.sh`, which
+  generates the STL files again with the `tcad` command.
 
 </details>
 
