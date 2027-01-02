@@ -105,8 +105,8 @@ someone who has one.
 |---|:---:|:---:|
 | **Case** | [<img src="docs/img/readme/case-xiao.webp" width="360" alt="Exploded view of the case with a XIAO RP2040">](https://jespino.github.io/the-tup/?board=xiao#build) | [<img src="docs/img/readme/case-zero.webp" width="360" alt="Exploded view of the case with an RP2040-Zero">](https://jespino.github.io/the-tup/?board=zero#build) |
 | **Files** | [STL to print](docs/stl/the-tup-case-print.stl) · [source](case/the-tup-pio.tcad) | [STL to print](docs/stl/the-tup-case-zero-print.stl) · [source](case/the-tup-zero.tcad) |
-| **Wires** | <img src="docs/img/readme/wiring-xiao.svg" width="360" alt="VBUS to 5V, D− to D9, D+ to D10, GND to GND"> | <img src="docs/img/readme/wiring-zero.svg" width="360" alt="VBUS to 5V, D− to GP12, D+ to GP11, GND to GND"> |
-| **D+ / D−** | D10 (GPIO3) / D9 (GPIO4) | GPIO11 / GPIO12 |
+| **Wires** | <img src="docs/img/readme/wiring-xiao.svg" width="360" alt="VBUS to 5V and GND to GND on one side of the board, D− to D5 and D+ to D4 on the other"> | <img src="docs/img/readme/wiring-zero.svg" width="360" alt="VBUS to 5V, D− to GP12, D+ to GP11, GND to GND"> |
+| **D+ / D−** | D4 (GPIO6) / D5 (GPIO7) | GPIO11 / GPIO12 |
 | **Firmware tested on** | An emulator | A real board |
 
 Press a case to turn it in 3D on the website, where you can also find how to print and

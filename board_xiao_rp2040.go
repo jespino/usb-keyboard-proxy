@@ -5,8 +5,9 @@ package main
 import "machine"
 
 const (
-	// D+ is the pin D10 and D- is the next GPIO, which is the pin D9.
-	pinDP = machine.D10
+	// D+ is the pin D4 and D- is the next GPIO, which is the pin D5. They are
+	// on the other side of the board from 5V and GND.
+	pinDP = machine.D4
 
 	pinLED      = machine.NEOPIXEL
 	pinLEDPower = machine.NEOPIXEL_POWER

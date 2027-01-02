@@ -17,7 +17,7 @@ const { build, CLOCK, simulate } = await import('./driver/simulate.js');
 const { USBDevice } = await import('./driver/usbdevice.js');
 
 const TARGET = process.env.BOARD ?? 'xiao-rp2040';
-const hardware = { 'xiao-rp2040': { pin: 3 }, 'waveshare-rp2040-zero': { pin: 11, rgb: true } }[TARGET];
+const hardware = { 'xiao-rp2040': { pin: 6 }, 'waveshare-rp2040-zero': { pin: 11, rgb: true } }[TARGET];
 const CTRL = 1, SHIFT = 2, F1 = 0x3a, F2 = 0x3b, F3 = 0x3c;
 const FLASH_SIZE = 2 << 20, DATA = FLASH_SIZE - (32 << 10);
 

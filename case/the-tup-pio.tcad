@@ -7,6 +7,8 @@
 
 param view = "exploded" in ["exploded", "assembled", "print", "base", "lid", "buttons", "print bulk base", "print bulk lid", "print bulk pushers"]  // Vista ("print" = un juego; "print bulk" = cama llena)
 param boards = true            // Mostrar las placas de referencia (solo en exploded/assembled)
+param wires = true             // Mostrar los 4 cables entre las placas (solo en exploded/assembled)
+param wire_d = 1.2             // [0.8:0.1:1.3] Diámetro de los cables con su funda (28 AWG: 1.2)
 
 param usb_length = 17.5        // [14:0.1:24] Módulo USB-A: largo de la PCB, sin contar lo que sobresale el conector
 param usb_width = 16.5         // [14.5:0.1:20] Módulo USB-A: ancho de la PCB
@@ -302,6 +304,77 @@ module ref_boards() {
   bx(ua0 + 8.4, ua1 + usb_overhang, -6.6, 6.6, ua_top - 0.1, ua_top + usb_a_height).color("#d0d0d0")
 }
 
+// Cables de referencia, con los pines que usa el firmware (board_*.go):
+//   VBUS -> 5V (rojo), D- -> D9 (blanco), D+ -> D10 (verde), GND -> GND (negro)
+// Cada cable es una curva suave por los puntos de su lista. Empieza y acaba justo
+// encima de la soldadura, sin tocarla, para que la malla quede limpia.
+func spline(a, b, c, d, t) = 0.5*(2*b + (c - a)*t + (2*a - 5*b + 4*c - d)*t*t + (3*b - a - 3*c + d)*t*t*t)
+func wire_xyz(p, i, t, k) = spline(p[max(i - 1, 0)][k], p[i][k], p[i + 1][k], p[min(i + 2, len(p) - 1)][k], t)
+func wire_at(p, i, t) = [wire_xyz(p, i, t, 0), wire_xyz(p, i, t, 1), wire_xyz(p, i, t, 2)]
+
+// Vectores [x, y, z]
+func v_sub(a, b) = [a[0] - b[0], a[1] - b[1], a[2] - b[2]]
+func v_dot(a, b) = a[0]*b[0] + a[1]*b[1] + a[2]*b[2]
+func v_mad(a, k, b) = [a[0] + k*b[0], a[1] + k*b[1], a[2] + k*b[2]]
+func v_unit(a) = v_mad([0, 0, 0], 1/sqrt(v_dot(a, a)), a)
+func v_cross(a, b) = [a[1]*b[2] - a[2]*b[1], a[2]*b[0] - a[0]*b[2], a[0]*b[1] - a[1]*b[0]]
+
+// Un cable es una sola malla: un anillo de 8 puntos en cada muestra de la curva,
+// con la orientación heredada del anillo anterior para que el tubo no se retuerza
+let wire_n = 4                          // muestras entre punto y punto
+func wire_path(p, i) = i >= (len(p) - 1)*wire_n ? [p[-1]] :
+  [wire_at(p, floor(i/wire_n), (i % wire_n)/wire_n)] + wire_path(p, i + 1)
+func wire_dir(c, i) = i == 0 ? [0, 0, 1] : i == len(c) - 1 ? [0, 0, -1] :   // sale y llega en vertical
+  v_unit(v_sub(c[min(i + 1, len(c) - 1)], c[max(i - 1, 0)]))
+func wire_ring(c, n, d, j) = j >= 8 ? [] :
+  [v_mad(v_mad(c, cos(j*45)*wire_d/2, n), sin(j*45)*wire_d/2, v_cross(d, n))] + wire_ring(c, n, d, j + 1)
+func wire_rings(c, i, prev) = i >= len(c) ? [] : wire_rings2(c, i, wire_dir(c, i), prev)
+func wire_rings2(c, i, d, prev) = wire_rings3(c, i, d, v_unit(v_mad(prev, -v_dot(prev, d), d)))
+func wire_rings3(c, i, d, n) = wire_ring(c[i], n, d, 0) + wire_rings(c, i + 1, n)
+func wire_side(a, j) = j >= 8 ? [] :
+  [[a + j, a + (j + 1) % 8, a + 8 + j], [a + (j + 1) % 8, a + 8 + (j + 1) % 8, a + 8 + j]] + wire_side(a, j + 1)
+func wire_sides(i, n) = i >= n ? [] : wire_side(i*8, 0) + wire_sides(i + 1, n)
+
+module wire(pts) {
+  let c = wire_path(pts, 0)
+  let z = (len(c) - 1)*8
+  polyhedron(points=wire_rings(c, 0, [1, 0, 0]),
+    faces=wire_sides(0, len(c) - 1) + [[7, 6, 5, 4, 3, 2, 1, 0], [z, z + 1, z + 2, z + 3, z + 4, z + 5, z + 6, z + 7]])
+}
+
+// Soldadura sobre un pad
+module solder(x, y, z) {
+  cone(base_radius=0.95, top_radius=0.65, height=0.5, sides=16).move(x, y, z - 0.05).color("#c8c8c8")
+}
+
+module ref_wires() {
+  let r = wire_d/2
+  let zl = xi_top + r + 0.3             // carril justo encima de la placa
+  let zg = ua_top + r + 1.2             // altura al cruzar el hueco
+  let s0 = 0.48                         // los cables empiezan sobre la soldadura
+  let zu = floor + r + 0.8              // altura del cable que cruza por debajo
+  let ux = ua0 + 2                      // pines del módulo, de -Y a +Y:
+  let uy = [-3.81, -1.27, 1.27, 3.81]   // VBUS, D-, D+, GND
+  let y0 = 7.62                         // fila de pads 5V, GND, 3V3, D10, D9...
+  let x0 = xi0 + 2.88                   // pad 5V; los demás, cada 2.54
+  let g = wire_gap
+  // 5V: por el canal lateral y por debajo de los otros tres
+  wire([[x0, y0, xi_top + s0], [x0 + 0.6, y0 + 1.2, zl + 0.8], [x0 + 3, 10.5, zl], [xi1 - 6, 10.5, zl], [xi1 + 2.4, 10.4, zl],
+    [xi1 + 0.37*g, 8.4, zu + 0.9], [xi1 + 0.43*g, 5.5, zu], [xi1 + 0.5*g, 0, zu], [xi1 + 0.64*g, uy[0] + 0.3, zu + 1],
+    [ua0 - 1.6, uy[0], zg - 1.2], [ua0 + 0.5, uy[0], zg + 0.3], [ux, uy[0], ua_top + s0]]).color("#d8433b")
+  // GND: por el canal lateral, encima del 5V
+  wire([[x0 + 2.54, y0, xi_top + s0], [x0 + 3.2, y0 + 1.1, zl + 1.3], [x0 + 5.5, 10.4, zl + wire_d + 0.4], [xi1 - 6, 10.4, zl + wire_d + 0.4],
+    [xi1 + 1.5, 10.2, zl + wire_d + 0.5], [xi1 + 0.45*g, 7.6, zg + 1.9], [ua0 - 3, 4.6, zg + 1.2], [ua0 + 0.5, uy[3], zg + 0.5], [ux, uy[3], ua_top + s0]]).color("#1d2740")
+  // D+ en D10
+  wire([[x0 + 3*2.54, y0, xi_top + s0], [x0 + 3*2.54 + 0.9, y0 + 0.9, zl + 0.9], [x0 + 3*2.54 + 3, 9.1, zl], [xi1 + 3, 9, zl + 0.5],
+    [xi1 + 0.48*g, 6, zg + 0.3], [ua0 - 3, 2, zg], [ua0 + 0.5, uy[2], zg + 0.3], [ux, uy[2], ua_top + s0]]).color("#1f8a4c")
+  // D- en D9
+  wire([[x0 + 4*2.54, y0, xi_top + s0], [x0 + 4*2.54 + 1.3, y0, zl + 0.8], [x0 + 4*2.54 + 3.4, 7.7, zl], [xi1 + 2.4, 7.6, zl + 0.3],
+    [xi1 + 0.4*g, 3, zg], [ua0 - 3.4, -0.6, zg], [ua0 + 0.5, uy[1], zg + 0.3], [ux, uy[1], ua_top + s0]]).color("#ffffff")
+  for i in [0, 1, 3, 4] { solder(x0 + i*2.54, y0, xi_top) }
+  for y in uy { solder(ux, y, ua_top) }
+}
+
 module base_part() {
   base()
   supports()
@@ -376,5 +449,8 @@ if assembled {
       plunger().move(x=btn_x - total_l/2, y=s*btn_y, z=up ? 18 : 0).color("#d8433b")
     }
   }
-  if boards { ref_boards().move(x=-total_l/2, z=up ? 12 : 0) }
+  if boards {
+    ref_boards().move(x=-total_l/2, z=up ? 12 : 0)
+    if wires { ref_wires().move(x=-total_l/2, z=up ? 12 : 0) }
+  }
 }
