@@ -64,12 +64,13 @@ function parse(buffer, model) {
   const min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity];
   points.forEach((x, i) => { min[i % 3] = Math.min(min[i % 3], x); max[i % 3] = Math.max(max[i % 3], x); });
   const center = min.map((x, i) => (x + max[i]) / 2);
-  const data = new Float32Array(count * 27);
+  const data = new Float32Array(count * 27), normals = new Float32Array(count * 3);
   for (let t = 0; t < count; t++) {
     const p = points.subarray(t * 9, t * 9 + 9);
     const u = [p[3] - p[0], p[4] - p[1], p[5] - p[2]], w = [p[6] - p[0], p[7] - p[1], p[8] - p[2]];
     const n = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]];
     const l = Math.hypot(...n) || 1;
+    normals.set(n.map((x) => x / l), t * 3);
     let name = names.get(find(ids[t * 3]));
     if (model.metal?.[name] && Math.max(p[2], p[5], p[8]) > model.metal[name]) name = 'metal';
     for (let k = 0; k < 3; k++) {
@@ -77,7 +78,19 @@ function parse(buffer, model) {
         n[0] / l, n[1] / l, n[2] / l, ...COLORS[name]], t * 27 + k * 9);
     }
   }
-  const m = { data, count: count * 3, radius: Math.hypot(...max.map((x, i) => x - min[i])) / 2 };
+  // Lines where two faces make a corner, but not between the faces of a curve.
+  const lines = [], open = new Map();
+  for (let t = 0; t < count; t++) {
+    for (let k = 0; k < 3; k++) {
+      const i = t * 3 + k, j = t * 3 + (k + 1) % 3, a = ids[i], b = ids[j];
+      const key = Math.min(a, b) * parent.length + Math.max(a, b), other = open.get(key);
+      if (other === undefined) { open.set(key, t); continue; }
+      open.delete(key);
+      const dot = [0, 1, 2].reduce((sum, d) => sum + normals[t * 3 + d] * normals[other * 3 + d], 0);
+      if (dot < CORNER) for (const v of [i, j]) for (let d = 0; d < 3; d++) lines.push(points[v * 3 + d] - center[d]);
+    }
+  }
+  const m = { data, lines: new Float32Array(lines), count: count * 3, radius: Math.hypot(...max.map((x, i) => x - min[i])) / 2 };
   // Size of the first view, to fit it in the canvas.
   const r = rotation(model.yaw, model.pitch);
   m.width = m.height = 0;
@@ -91,6 +104,7 @@ function parse(buffer, model) {
 }
 
 const DEPTH = 0.175; // perspective
+const CORNER = Math.cos(25 * Math.PI / 180);
 
 // Turn around the vertical axis (z), then tilt. Columns: x, y, z of the model.
 function rotation(yaw, pitch) {
@@ -115,6 +129,11 @@ function setup() {
   if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error('WebGL');
   gl.useProgram(program);
   gl.enable(gl.DEPTH_TEST);
+  // The faces go a little behind the lines. The lines are not opaque.
+  gl.enable(gl.POLYGON_OFFSET_FILL);
+  gl.polygonOffset(1, 1);
+  gl.blendColor(0, 0, 0, 0.6);
+  gl.blendFunc(gl.CONSTANT_ALPHA, gl.ONE_MINUS_CONSTANT_ALPHA);
 }
 
 function draw() {
@@ -139,6 +158,17 @@ function draw() {
     gl.vertexAttribPointer(a, 3, gl.FLOAT, false, 36, i * 12);
   });
   gl.drawArrays(gl.TRIANGLES, 0, m.count);
+
+  const [p, n, c] = ['p', 'n', 'c'].map((name) => gl.getAttribLocation(program, name));
+  gl.bindBuffer(gl.ARRAY_BUFFER, m.edges);
+  gl.vertexAttribPointer(p, 3, gl.FLOAT, false, 0, 0);
+  gl.disableVertexAttribArray(n);
+  gl.disableVertexAttribArray(c);
+  gl.vertexAttrib3f(n, 0, 0, 0);
+  gl.vertexAttrib3f(c, 0.14, 0.16, 0.24);
+  gl.enable(gl.BLEND);
+  gl.drawArrays(gl.LINES, 0, m.edgeCount);
+  gl.disable(gl.BLEND);
 }
 function redraw() { if (!pending) { pending = true; requestAnimationFrame(draw); } }
 
@@ -171,7 +201,12 @@ async function show() {
       m.buffer = gl.createBuffer();
       gl.bindBuffer(gl.ARRAY_BUFFER, m.buffer);
       gl.bufferData(gl.ARRAY_BUFFER, m.data, gl.STATIC_DRAW);
+      m.edges = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, m.edges);
+      gl.bufferData(gl.ARRAY_BUFFER, m.lines, gl.STATIC_DRAW);
+      m.edgeCount = m.lines.length / 3;
       delete m.data;
+      delete m.lines;
       loaded[name] = m;
     } catch {
       if (current === name) message.textContent = 'The model could not be loaded. You can still download the file.';
