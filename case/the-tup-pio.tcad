@@ -1,0 +1,385 @@
+// The TUP (The Tiny USB Proxy), sin shield: Seeed XIAO RP2040 + módulo USB-A hembra de 4 pines.
+// El RP2040 hace de host USB por PIO, directamente con D+ y D-.
+// USB-C del XIAO por el extremo -X, USB-A del módulo por el extremo +X.
+// Caja de dos piezas: la tapa engancha en el lado USB-C y se aprieta con dos
+// tornillos que entran por debajo, en las esquinas del lado USB-A. Se imprime
+// sin soportes.
+
+param view = "exploded" in ["exploded", "assembled", "print", "base", "lid", "buttons", "print bulk base", "print bulk lid", "print bulk pushers"]  // Vista ("print" = un juego; "print bulk" = cama llena)
+param boards = true            // Mostrar las placas de referencia (solo en exploded/assembled)
+
+param usb_length = 17.5        // [14:0.1:24] Módulo USB-A: largo de la PCB, sin contar lo que sobresale el conector
+param usb_width = 16.5         // [14.5:0.1:20] Módulo USB-A: ancho de la PCB
+param usb_overhang = 6.7       // [6.5:0.1:10] Módulo USB-A: cuánto sobresale el conector de la PCB
+param usb_pcb = 1.6            // [1:0.1:2] Módulo USB-A: grosor de la PCB
+param usb_a_height = 7         // [5.5:0.1:8] Módulo USB-A: alto del conector sobre la PCB
+
+param pegs = true              // Pivotes para los dos agujeros del módulo
+param hole_spacing = 12        // [9:0.1:15] Separación entre centros de los agujeros
+param hole_rear = 5.8          // [3:0.1:8] Del centro de los agujeros al borde de los pines
+param peg_d = 2.5              // [1.5:0.1:3.2] Diámetro de los pivotes (agujero de unos 3.2)
+
+param buttons = true           // Pulsadores exteriores para RESET y BOOT (si no, agujeros para un clip)
+param btn_out = 1.2            // [0.4:0.1:3] Cuánto asoman los pulsadores sobre la tapa
+param btn_play = 0.3           // [0.1:0.1:1] Juego vertical de los pulsadores (súbelo si algún botón queda pisado)
+
+param btn_clear = 0.45         // [0.2:0.05:0.8] Holgura de los pulsadores en su agujero, por lado
+
+param logo = true              // Grabar el logotipo y "The TUP" en la tapa
+
+param screw = 3 in [2, 2.5, 3]  // Métrica de los tornillos, que entran por debajo y roscan en la tapa
+param countersunk = true       // Asiento cónico para cabeza avellanada (si no, asiento plano)
+
+param bed = 150                // [100:10:350] Lado de la cama de impresión (vistas "print bulk")
+param bulk_gap = 2             // [1:0.5:10] Separación entre piezas en las vistas "print bulk"
+param bulk_pushers = 20        // [2:2:60] Pulsadores en "print bulk pushers" (2 por caja)
+
+param wire_gap = 12            // [8:1:30] Hueco entre placas para cables y resistencias
+param side_gap = 2.4           // [2.4:0.1:6] Canal a cada lado de las placas
+param under = 3.5              // [2.5:0.5:8] Espacio bajo las placas (soldaduras y cables)
+param clearance = 0.25         // [0.1:0.05:0.5] Holgura de los encajes, por lado
+
+let $sides = 48
+
+// XIAO RP2040 (cotas del modelo 3D oficial de Seeed)
+let xiao_l = 21
+let xiao_w = 17.8
+let xiao_pcb = 1.2
+let usbc_z = 2.8               // centro del USB-C sobre la cara inferior de la PCB
+
+// Caja
+let wall = 2.4
+let floor = 2
+let lid_t = 2
+let corner = 3
+let e = 0.5                    // solape entre sólidos
+
+// Posiciones (x = 0 en la cara exterior del lado USB-C; y = 0 en el eje)
+let xi0 = wall + 0.2                    // borde del XIAO, lado USB-C
+let xi1 = xi0 + xiao_l
+let ua0 = xi1 + wire_gap                // borde de los pines del módulo
+let ua1 = ua0 + usb_length              // borde del módulo, lado USB-A
+let total_l = ua1 + usb_overhang - 0.3  // el USB-A asoma 0.3 mm
+let in_w = max(usb_width, xiao_w) + 2*side_gap
+let total_w = in_w + 2*wall
+let hw = in_w/2
+let pz = floor + under                  // cara inferior de las dos PCB
+let ua_top = pz + usb_pcb
+let xi_top = pz + xiao_pcb
+let top = ua_top + usb_a_height + 0.8   // borde superior de la base
+
+// Cierre: ganchos en el lado USB-C y tornillos en las esquinas del lado USB-A
+let hook_y = [7.2, 10.4]                // tramo que ocupa cada gancho, desde el eje
+let hook_z = top - 1.8                  // arranque de la cara inclinada del gancho
+let lip_t = 1.2                         // grosor del labio de centrado
+let screw_x = total_l - 3.6
+let screw_y = total_w/2 - 3.8
+let screw_hole = screw == 3 ? 3.4 : screw == 2.5 ? 2.9 : 2.4   // paso por la base
+let screw_pilot = screw == 3 ? 2.6 : screw == 2.5 ? 2.1 : 1.7  // rosca en la tapa
+let screw_head = screw == 3 ? 6.1 : screw == 2.5 ? 5.1 : 4.2   // hueco de la cabeza
+let head_z = countersunk ? 2 : 3        // cuánto se hunde la cabeza en la base
+// Las esquinas del lado USB-A son de la base hasta split_z y de la tapa por encima
+let split_x = ua1 + clearance
+let split_z = ua_top + 0.5
+
+// Pulsadores: vástago por la tapa, collar cónico que no cabe por la guía y
+// punta fina que apoya en el botón, sin tocar el blindaje del XIAO
+let btn_x = xi1 - 1.5
+let btn_y = 4.1
+let btn_r = 2                           // radio del vástago
+let collar_r = btn_r + btn_clear + 0.6  // siempre mayor que el agujero
+let btn_top = pz + 2.85                 // cara superior de los botones del XIAO
+let collar_z = btn_top + 1.4             // deja 0.5 mm de recorrido antes de rozar el blindaje
+let guide_z = collar_z + 0.6 + (collar_r - btn_r - btn_clear) + btn_play  // borde inferior de la guía
+
+// Caja dada por sus límites
+module bx(x0, x1, y0, y1, z0, z1) {
+  box(x1 - x0, y1 - y0, z1 - z0).move(x=(x0 + x1)/2, y=(y0 + y1)/2, z=z0)
+}
+
+// Igual, pero en el lado s (1 = +Y, -1 = -Y), con y0 < y1 medidos desde el eje
+module sbx(s, x0, x1, y0, y1, z0, z1) {
+  box(x1 - x0, y1 - y0, z1 - z0).move(x=(x0 + x1)/2, y=s*(y0 + y1)/2, z=z0)
+}
+
+// Bloque con solo las aristas verticales redondeadas
+module rblock(l, w, h, r) {
+  box(l - 2*r, w, h)
+  box(l, w - 2*r, h)
+  for sx in [-1, 1] {
+    for sy in [-1, 1] {
+      cylinder(radius=r, height=h).move(x=sx*(l/2 - r), y=sy*(w/2 - r))
+    }
+  }
+}
+
+// Perfil [x, z] extruido a lo largo de Y, en el tramo de los ganchos del lado s
+module hook_profile(s, pts, margin) {
+  let h = hook_y[1] - hook_y[0] + 2*margin
+  extrude(points=pts, height=h).rotate(x=90).move(y=s*(hook_y[0] + hook_y[1])/2 + h/2)
+}
+
+// Rebaje exterior para que entre el plástico del cable USB-C
+module usbc_recess() {
+  box(4, 13.5, 8).move(x=1.2 - 2, z=pz + usbc_z - 4)
+}
+
+module base() {
+  rblock(total_l, total_w, top, corner).move(x=total_l/2)
+  hole bx(wall, total_l - wall, -hw, hw, floor, top + 1)
+
+  // Salidas de los conectores: abiertas por arriba para meter las placas
+  hole bx(-1, wall + 1, -5, 5, pz + usbc_z - 2.1, top + 1)
+  hole usbc_recess()
+  hole bx(total_l - wall - 1, total_l + 1, -7.5, 7.5, ua_top - 1, top + 1)
+
+  // Hueco para las esquinas que trae la tapa
+  for s in [-1, 1] {
+    hole sbx(s, split_x, total_l + 1, 7.4, total_w/2 + 1, split_z, top + 1)
+  }
+
+  // Ranuras de los ganchos; el techo a 45 grados se imprime sin soportes
+  for s in [-1, 1] {
+    hole hook_profile(s, [[wall + 1, hook_z + 0.9], [wall - 1.15, hook_z - 1.25],
+      [wall - 1.15, hook_z - 1.9], [wall + 1, hook_z - 1.9]], 0.3)
+  }
+}
+
+// Apoyos y topes; van aparte para que el vaciado de la base no los borre
+module supports() {
+  let xg = xiao_w/2 + clearance
+  let ug = usb_width/2 + clearance
+
+  // XIAO: esquinas delanteras y traseras, fuera de los pads
+  group {
+    for s in [-1, 1] {
+      sbx(s, wall - e, xi0 + 1.6, 5.5, hw + e, floor - e, xi_top)
+      sbx(s, xi1 - 1.6, xi1 + 2.2, 3, 7, floor - e, xi_top + 1)
+      sbx(s, xi1 - 1.6, xi1 + 2.2, 6.5, hw + e, floor - e, xi_top)
+    }
+    hole bx(xi0 - 0.2, xi1 + clearance, -xg, xg, pz, top)
+  }
+
+  // Módulo USB-A: guías laterales, topes y apoyos
+  group {
+    for s in [-1, 1] {
+      // Guía lateral y tope delantero a los lados del conector
+      sbx(s, ua1 - 5.5, ua1 + 1, ug, hw + e, floor - e, ua_top)
+      // (es también la columna del tornillo)
+      sbx(s, split_x, total_l - wall + e, 7.5, hw + e, floor - e, split_z)
+      // Refuerzo bajo la placa, para que el hueco de la cabeza no salga al interior
+      sbx(s, split_x - 1.7, total_l - wall + e, 5.6, hw + e, floor - e, head_z + 2.6)
+      // Tope trasero: deja libre el centro para los 4 cables
+      sbx(s, ua0 - 2.2, ua0 + 0.8, 5.6, hw + e, floor - e, ua_top + 1)
+      // Columna bajo cada agujero
+      cylinder(radius=2.6, height=pz - floor + e).move(x=ua0 + hole_rear, y=s*hole_spacing/2, z=floor - e)
+    }
+    // Apoyo delantero, entre las dos patas del blindaje
+    bx(ua1 - 3, ua1 + clearance, -4, 4, floor - e, pz)
+    hole bx(ua0 - clearance, ua1 + clearance, -ug, ug, pz, top)
+  }
+  if pegs {
+    for s in [-1, 1] {
+      cylinder(radius=peg_d/2, height=usb_pcb + 0.8 + e, bevel=0.4)
+        .move(x=ua0 + hole_rear, y=s*hole_spacing/2, z=pz - e)
+    }
+  }
+}
+
+// Rectángulo del logotipo, en las coordenadas del dibujo original (y hacia abajo)
+module logo_rect(x0, y0, x1, y1) {
+  box(x1 - x0, y1 - y0, 1).move(x=(x0 + x1)/2, y=-(y0 + y1)/2)
+}
+
+// Logotipo: cable USB enrollado, centrado y con w mm de ancho
+module logo_mark(w, h) {
+  let $sides = 96
+  group {
+    group {                                     // cable
+      cylinder(radius=204, height=1).move(x=227, y=-255)
+      hole cylinder(radius=152, height=3).move(x=227, y=-255, z=-1)
+      hole box(300, 300, 3).move(x=227 + 150, y=-255 + 150, z=-1)
+    }
+    logo_rect(220, 51, 285, 103)
+    logo_rect(379, 210, 431, 262)
+    group {                                     // cuerpo del conector
+      logo_rect(279, 6, 463, 147)
+      hole box(104, 63, 3).move(x=371, y=-76.5, z=-1)
+    }
+    group {                                     // punta
+      logo_rect(458, 32, 593, 121)
+      hole box(99, 31, 3).move(x=512.5, y=-76.5, z=-1)
+    }
+    cylinder(radius=51, height=1).move(x=227, y=-255)
+  }.move(x=-308, y=232.5).scale(w/570, w/570, h)
+}
+
+module lid() {
+  rblock(total_l, total_w, lid_t, corner).move(x=total_l/2, z=top)
+
+  // Lengüeta que cierra la ranura por encima del USB-C
+  group {
+    bx(0, wall, -5 + clearance, 5 - clearance, pz + usbc_z + 2.1, top + e)
+    hole usbc_recess()
+  }
+
+  for s in [-1, 1] {
+    // Gancho: entra en la ranura al deslizar la tapa hacia el USB-C
+    hook_profile(s, [[wall + 0.3, top + e], [wall + 0.3, hook_z], [wall - 0.9, hook_z - 1.2],
+      [wall - 0.9, hook_z - 1.6], [wall + 1.8, hook_z - 1.6], [wall + 1.8, top + e]], 0)
+
+    // Labio de centrado
+    let l0 = wall + 3.2
+    let l1 = ua1 - 1.5
+    box(l1 - l0, lip_t, 2 + e).move(x=(l0 + l1)/2, y=s*(hw - clearance - lip_t/2), z=top - 2)
+
+    // Esquina maciza donde rosca el tornillo desde abajo
+    let zb = split_z + 0.1
+    intersect {
+      rblock(total_l, total_w, top + e - zb, corner).move(x=total_l/2, z=zb)
+      sbx(s, split_x + 0.2, total_l + 1, 7.5, total_w/2 + 1, zb - 1, top + lid_t)
+    }
+    let p = screw_pilot/2
+    hole revolve(points=[[0, zb - 1], [p + 0.5, zb - 1], [p + 0.5, zb], [p, zb + 0.5], [p, top + lid_t - 1], [0, top + lid_t - 1]])
+      .move(x=screw_x, y=s*screw_y)
+  }
+
+  // Pisadores: blindaje del XIAO, módulo entre los dos agujeros, y USB-A
+  bx(xi0 + 9, xi0 + 14, -3, 3, pz + 3.2 + 0.3, top + e)
+  bx(ua0 + 4.4, ua0 + 6.6, -3, 3, ua_top + 0.3, top + e)
+  bx(ua1 - 4, ua1 + 2, -4, 4, top - 0.55, top + e)
+
+  if buttons {
+    // Guías de los pulsadores, ventana del LED RGB y letras R (RESET) y B (BOOT)
+    for s in [-1, 1] {
+      cylinder(radius=btn_r + btn_clear + 0.8, height=top + e - guide_z).move(x=btn_x, y=s*btn_y, z=guide_z)
+      hole cylinder(radius=btn_r + btn_clear, height=lid_t + top - guide_z + 2).move(x=btn_x, y=s*btn_y, z=guide_z - 1)
+      hole text(s < 0 ? "R" : "B", size=5, height=2, font="sans-bold").rotate(z=90).move(x=btn_x + 6.5, y=s*btn_y, z=top + lid_t - 0.6)
+    }
+    hole cylinder(radius=0.8, height=lid_t + 2).move(x=btn_x, z=top - 1)
+  } else {
+    // Acceso con un clip a RESET y BOOT, y ventana del LED RGB
+    for y in [-btn_y, 0, btn_y] {
+      hole cylinder(radius=1.3, height=lid_t + 2).move(x=btn_x, y=y, z=top - 1)
+    }
+  }
+
+  // Marca grabada, centrada entre las letras y los tornillos, y en su mismo sentido
+  if logo {
+    let logo_x = (btn_x + 9 + screw_x - 0.4)/2
+    hole group {
+      logo_mark(18, 2).move(y=3)
+      text("The TUP", size=4, height=2, font="sans-bold").move(y=-8.15)
+    }.rotate(z=90).move(x=logo_x, z=top + lid_t - 0.6)
+  }
+
+  // Muesca para abrir la tapa con la uña o un destornillador
+  hole bx(total_l/2 - 5, total_l/2 + 5, -total_w/2 - 1, -total_w/2 + 1.2, top - 1, top + 0.8)
+}
+
+// Un pulsador en reposo sobre su botón (z real, x e y en el origen)
+module plunger() {
+  let r0 = 1        // punta
+  let zc = collar_z + 0.6
+  let zt = top + lid_t + btn_out
+  let k = 0.4       // chaflán superior
+  revolve(points=[[0, btn_top], [r0, btn_top], [r0, collar_z - 0.5], [collar_r, collar_z],
+    [collar_r, zc], [btn_r, zc + collar_r - btn_r], [btn_r, zt - k], [btn_r - k, zt], [0, zt]])
+}
+
+// Placas de referencia
+module ref_boards() {
+  bx(xi0, xi1, -xiao_w/2, xiao_w/2, pz, xi_top).color("#303030")
+  group {
+    bx(xi0 + 7, xi0 + 18, -6, 6, xi_top - 0.1, pz + 3.2)
+    bx(xi0 - 1.2, xi0 + 6.1, -4.47, 4.47, xi_top - 0.1, pz + usbc_z + 1.6)
+    for y in [-4.1, 4.1] { bx(xi1 - 2.7, xi1 - 0.2, y - 2, y + 2, xi_top - 0.1, pz + 2.8) }
+  }.color("#c8c8c8")
+  group {
+    bx(ua0, ua1, -usb_width/2, usb_width/2, pz, ua_top)
+    for s in [-1, 1] {
+      hole cylinder(radius=1.6, height=4).move(x=ua0 + hole_rear, y=s*hole_spacing/2, z=pz - 1)
+    }
+    for i in range(4) {   // de -Y a +Y: VBUS, D-, D+, GND
+      hole cylinder(radius=0.5, height=4, sides=12).move(x=ua0 + 2, y=(i - 1.5)*2.54, z=pz - 1)
+    }
+  }.color("#1f8a4c")
+  bx(ua0 + 8.4, ua1 + usb_overhang, -6.6, 6.6, ua_top - 0.1, ua_top + usb_a_height).color("#d0d0d0")
+}
+
+module base_part() {
+  base()
+  supports()
+  for s in [-1, 1] {
+    // Paso del tornillo, con la cabeza hundida por debajo
+    let q = screw_hole/2
+    let c = screw_head/2
+    hole revolve(points=[[0, -1], [c, -1], [c, head_z], [q, head_z + (countersunk ? c - q : 0)], [q, split_z + 1], [0, split_z + 1]])
+      .move(x=screw_x, y=s*screw_y)
+  }
+}
+
+// Piezas colocadas para imprimir, centradas en el origen
+module lid_print() {
+  lid().move(x=-total_l/2, z=-top - lid_t).rotate(x=180)
+}
+module plunger_print() {
+  plunger().rotate(x=180).drop()       // de pie sobre la cara que se pulsa
+}
+
+// Cuántas piezas de largo l caben en la cama, con 2 mm de margen en los bordes
+func fit(l, gap) = max(1, floor((bed - 4 + gap)/(l + gap)))
+
+let assembled = view == "assembled" || view == "exploded"
+
+if assembled || view == "base" {
+  base_part().move(x=-total_l/2).color("#e8833a")
+}
+if view == "lid" {
+  lid_print().color("#f2c14e")
+}
+if view == "buttons" {
+  for s in [-1, 1] { plunger_print().move(y=s*5).color("#d8433b") }
+}
+if view == "print" {
+  base_part().move(x=-total_l/2, y=-total_w/2 - 4).color("#e8833a")
+  lid_print().move(y=total_w/2 + 4).color("#f2c14e")
+  if buttons {
+    for s in [-1, 1] { plunger_print().move(x=total_l/2 + 8, y=total_w/2 + 4 + s*5).color("#d8433b") }
+  }
+}
+if view == "print bulk base" || view == "print bulk lid" {
+  let nx = fit(total_l, bulk_gap)
+  let ny = fit(total_w, bulk_gap)
+  echo(piezas = nx*ny)
+  for i in range(nx) {
+    for j in range(ny) {
+      let x = (i - (nx - 1)/2)*(total_l + bulk_gap)
+      let y = (j - (ny - 1)/2)*(total_w + bulk_gap)
+      if view == "print bulk base" {
+        base_part().move(x=x - total_l/2, y=y).color("#e8833a")
+      } else {
+        lid_print().move(x=x, y=y).color("#f2c14e")
+      }
+    }
+  }
+}
+if view == "print bulk pushers" {
+  // Muy separados, para que quepa un borde de adherencia (brim) en cada uno
+  let pitch = 2*collar_r + 8
+  let cols = min(fit(2*collar_r, 8), ceil(sqrt(bulk_pushers)))
+  let rows = ceil(bulk_pushers/cols)
+  for k in range(bulk_pushers) {
+    plunger_print().move(x=(k % cols - (cols - 1)/2)*pitch, y=(floor(k/cols) - (rows - 1)/2)*pitch).color("#d8433b")
+  }
+}
+if assembled {
+  let up = view == "exploded"
+  lid().move(x=-total_l/2, z=up ? 25 : 0).color("#f2c14e")
+  if buttons {
+    for s in [-1, 1] {
+      plunger().move(x=btn_x - total_l/2, y=s*btn_y, z=up ? 18 : 0).color("#d8433b")
+    }
+  }
+  if boards { ref_boards().move(x=-total_l/2, z=up ? 12 : 0) }
+}

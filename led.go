@@ -9,7 +9,7 @@ import (
 	"github.com/tinygo-org/pio/rp2-pio"
 	"github.com/tinygo-org/pio/rp2-pio/piolib"
 
-	"github.com/jespino/the-tub/macro"
+	"github.com/jespino/the-tup/macro"
 )
 
 type color struct{ r, g, b uint8 }

@@ -1,14 +1,16 @@
-// The TUB (The Tiny USB Proxy), sin shield: Waveshare RP2040-Zero + módulo USB-A hembra de 4 pines.
+// The TUP (The Tiny USB Proxy), sin shield: Waveshare RP2040-Zero + módulo USB-A hembra de 4 pines.
 // El RP2040 hace de host USB por PIO, directamente con D+ y D-.
 // USB-C de la placa por el extremo -X, USB-A del módulo por el extremo +X.
-// Caja de dos piezas (base y tapa a presión), sin tornillos ni soportes.
+// Caja de dos piezas: la tapa engancha en el lado USB-C y se aprieta con dos
+// tornillos que entran por debajo, en las esquinas del lado USB-A. Se imprime
+// sin soportes.
 
-param view = "exploded" in ["exploded", "assembled", "print", "base", "lid", "buttons"]  // Vista ("print" = piezas para imprimir)
-param boards = true            // Mostrar las placas de referencia (nunca salen en print/base/lid)
+param view = "exploded" in ["exploded", "assembled", "print", "base", "lid", "buttons", "print bulk base", "print bulk lid", "print bulk pushers"]  // Vista ("print" = un juego; "print bulk" = cama llena)
+param boards = true            // Mostrar las placas de referencia (solo en exploded/assembled)
 
 param usb_length = 17.5        // [14:0.1:24] Módulo USB-A: largo de la PCB, sin contar lo que sobresale el conector
 param usb_width = 16.5         // [14.5:0.1:20] Módulo USB-A: ancho de la PCB
-param usb_overhang = 6.7       // [4:0.1:10] Módulo USB-A: cuánto sobresale el conector de la PCB
+param usb_overhang = 6.7       // [6.5:0.1:10] Módulo USB-A: cuánto sobresale el conector de la PCB
 param usb_pcb = 1.6            // [1:0.1:2] Módulo USB-A: grosor de la PCB
 param usb_a_height = 7         // [5.5:0.1:8] Módulo USB-A: alto del conector sobre la PCB
 
@@ -20,6 +22,17 @@ param peg_d = 2.5              // [1.5:0.1:3.2] Diámetro de los pivotes (agujer
 param buttons = true           // Pulsadores exteriores para RESET y BOOT (si no, agujeros para un clip)
 param btn_out = 1.2            // [0.4:0.1:3] Cuánto asoman los pulsadores sobre la tapa
 param btn_play = 0.3           // [0.1:0.1:1] Juego vertical de los pulsadores (súbelo si algún botón queda pisado)
+
+param btn_clear = 0.45         // [0.2:0.05:0.8] Holgura de los pulsadores en su agujero, por lado
+
+param logo = true              // Grabar el logotipo y "The TUP" en la tapa
+
+param screw = 3 in [2, 2.5, 3]  // Métrica de los tornillos, que entran por debajo y roscan en la tapa
+param countersunk = true       // Asiento cónico para cabeza avellanada (si no, asiento plano)
+
+param bed = 150                // [100:10:350] Lado de la cama de impresión (vistas "print bulk")
+param bulk_gap = 2             // [1:0.5:10] Separación entre piezas en las vistas "print bulk"
+param bulk_pushers = 20        // [2:2:60] Pulsadores en "print bulk pushers" (2 por caja)
 
 param wire_gap = 12            // [8:1:30] Hueco entre placas para cables y resistencias
 param side_gap = 2.4           // [2.4:0.1:6] Canal a cada lado de las placas
@@ -55,13 +68,19 @@ let ua_top = pz + usb_pcb
 let xi_top = pz + mcu_pcb
 let top = ua_top + usb_a_height + 0.8   // borde superior de la base
 
-// Presillas: una pareja junto a cada conector
-let clip_w = 8
-let clip_t = 1.2
-let clip_x = [xi0 + 6.5, ua1 - 5]
-let clip_z0 = ua_top + 0.8
-let bump_z = clip_z0 + 1.2
-let bump = 0.4                          // cuánto muerde la presilla
+// Cierre: ganchos en el lado USB-C y tornillos en las esquinas del lado USB-A
+let hook_y = [7.2, 10.4]                // tramo que ocupa cada gancho, desde el eje
+let hook_z = top - 1.8                  // arranque de la cara inclinada del gancho
+let lip_t = 1.2                         // grosor del labio de centrado
+let screw_x = total_l - 3.6
+let screw_y = total_w/2 - 3.8
+let screw_hole = screw == 3 ? 3.4 : screw == 2.5 ? 2.9 : 2.4   // paso por la base
+let screw_pilot = screw == 3 ? 2.6 : screw == 2.5 ? 2.1 : 1.7  // rosca en la tapa
+let screw_head = screw == 3 ? 6.1 : screw == 2.5 ? 5.1 : 4.2   // hueco de la cabeza
+let head_z = countersunk ? 2 : 3        // cuánto se hunde la cabeza en la base
+// Las esquinas del lado USB-A son de la base hasta split_z y de la tapa por encima
+let split_x = ua1 + clearance
+let split_z = ua_top + 0.5
 
 // Pulsadores: vástago por la tapa, collar cónico que no cabe por la guía y
 // punta que apoya en el botón
@@ -69,10 +88,10 @@ let btn_x = xi1 - 7.5
 let btn_y = 4.5
 let led_x = xi1 - 8                     // LED RGB, entre los dos botones
 let btn_r = 2                           // radio del vástago
-let collar_r = 2.9
+let collar_r = btn_r + btn_clear + 0.6  // siempre mayor que el agujero
 let btn_top = pz + 3.6                  // cara superior de los botones de la placa
 let collar_z = btn_top + 0.9            // recorrido libre sobre el cuerpo del botón
-let guide_z = collar_z + 0.6 + (collar_r - btn_r - clearance) + btn_play  // borde inferior de la guía
+let guide_z = collar_z + 0.6 + (collar_r - btn_r - btn_clear) + btn_play  // borde inferior de la guía
 
 // Caja dada por sus límites
 module bx(x0, x1, y0, y1, z0, z1) {
@@ -95,6 +114,12 @@ module rblock(l, w, h, r) {
   }
 }
 
+// Perfil [x, z] extruido a lo largo de Y, en el tramo de los ganchos del lado s
+module hook_profile(s, pts, margin) {
+  let h = hook_y[1] - hook_y[0] + 2*margin
+  extrude(points=pts, height=h).rotate(x=90).move(y=s*(hook_y[0] + hook_y[1])/2 + h/2)
+}
+
 // Rebaje exterior para que entre el plástico del cable USB-C
 module usbc_recess() {
   box(4, 13.5, 8).move(x=1.2 - 2, z=pz + usbc_z - 4)
@@ -109,12 +134,15 @@ module base() {
   hole usbc_recess()
   hole bx(total_l - wall - 1, total_l + 1, -7.5, 7.5, ua_top - 1, top + 1)
 
-  // Ranuras de las presillas
-  for cx in clip_x {
-    for s in [-1, 1] {
-      hole cylinder(radius=0.95, height=clip_w + 1, sides=24).move(z=-(clip_w + 1)/2).rotate(y=90)
-        .move(x=cx, y=s*(hw - 0.95 + bump + 0.2), z=bump_z)
-    }
+  // Hueco para las esquinas que trae la tapa
+  for s in [-1, 1] {
+    hole sbx(s, split_x, total_l + 1, 7.4, total_w/2 + 1, split_z, top + 1)
+  }
+
+  // Ranuras de los ganchos; el techo a 45 grados se imprime sin soportes
+  for s in [-1, 1] {
+    hole hook_profile(s, [[wall + 1, hook_z + 0.9], [wall - 1.15, hook_z - 1.25],
+      [wall - 1.15, hook_z - 1.9], [wall + 1, hook_z - 1.9]], 0.3)
   }
 }
 
@@ -140,7 +168,10 @@ module supports() {
     for s in [-1, 1] {
       // Guía lateral y tope delantero a los lados del conector
       sbx(s, ua1 - 5.5, ua1 + 1, ug, hw + e, floor - e, ua_top)
-      sbx(s, ua1 + clearance, total_l - wall + e, 7.5, hw + e, floor - e, ua_top + 0.5)
+      // (es también la columna del tornillo)
+      sbx(s, split_x, total_l - wall + e, 7.5, hw + e, floor - e, split_z)
+      // Refuerzo bajo la placa, para que el hueco de la cabeza no salga al interior
+      sbx(s, split_x - 1.7, total_l - wall + e, 5.6, hw + e, floor - e, head_z + 2.6)
       // Tope trasero: deja libre el centro para los 4 cables
       sbx(s, ua0 - 2.2, ua0 + 0.8, 5.6, hw + e, floor - e, ua_top + 1)
       // Columna bajo cada agujero
@@ -158,6 +189,34 @@ module supports() {
   }
 }
 
+// Rectángulo del logotipo, en las coordenadas del dibujo original (y hacia abajo)
+module logo_rect(x0, y0, x1, y1) {
+  box(x1 - x0, y1 - y0, 1).move(x=(x0 + x1)/2, y=-(y0 + y1)/2)
+}
+
+// Logotipo: cable USB enrollado, centrado y con w mm de ancho
+module logo_mark(w, h) {
+  let $sides = 96
+  group {
+    group {                                     // cable
+      cylinder(radius=204, height=1).move(x=227, y=-255)
+      hole cylinder(radius=152, height=3).move(x=227, y=-255, z=-1)
+      hole box(300, 300, 3).move(x=227 + 150, y=-255 + 150, z=-1)
+    }
+    logo_rect(220, 51, 285, 103)
+    logo_rect(379, 210, 431, 262)
+    group {                                     // cuerpo del conector
+      logo_rect(279, 6, 463, 147)
+      hole box(104, 63, 3).move(x=371, y=-76.5, z=-1)
+    }
+    group {                                     // punta
+      logo_rect(458, 32, 593, 121)
+      hole box(99, 31, 3).move(x=512.5, y=-76.5, z=-1)
+    }
+    cylinder(radius=51, height=1).move(x=227, y=-255)
+  }.move(x=-308, y=232.5).scale(w/570, w/570, h)
+}
+
 module lid() {
   rblock(total_l, total_w, lid_t, corner).move(x=total_l/2, z=top)
 
@@ -168,38 +227,54 @@ module lid() {
   }
 
   for s in [-1, 1] {
-    let yc = s*(hw - clearance - clip_t/2)
-    // Presillas
-    for cx in clip_x {
-      box(clip_w, clip_t, top - clip_z0 + e).move(x=cx, y=yc, z=clip_z0)
-      cylinder(radius=0.8, height=clip_w, sides=24).move(z=-clip_w/2).rotate(y=90)
-        .move(x=cx, y=s*(hw - 0.8 + bump), z=bump_z)
+    // Gancho: entra en la ranura al deslizar la tapa hacia el USB-C
+    hook_profile(s, [[wall + 0.3, top + e], [wall + 0.3, hook_z], [wall - 0.9, hook_z - 1.2],
+      [wall - 0.9, hook_z - 1.6], [wall + 1.8, hook_z - 1.6], [wall + 1.8, top + e]], 0)
+
+    // Labio de centrado
+    let l0 = wall + 3.2
+    let l1 = ua1 - 1.5
+    box(l1 - l0, lip_t, 2 + e).move(x=(l0 + l1)/2, y=s*(hw - clearance - lip_t/2), z=top - 2)
+
+    // Esquina maciza donde rosca el tornillo desde abajo
+    let zb = split_z + 0.1
+    intersect {
+      rblock(total_l, total_w, top + e - zb, corner).move(x=total_l/2, z=zb)
+      sbx(s, split_x + 0.2, total_l + 1, 7.5, total_w/2 + 1, zb - 1, top + lid_t)
     }
-    // Labio de centrado entre presillas
-    let l0 = clip_x[0] + clip_w/2 + 1.5
-    let l1 = clip_x[1] - clip_w/2 - 1.5
-    box(l1 - l0, clip_t, 2 + e).move(x=(l0 + l1)/2, y=yc, z=top - 2)
+    let p = screw_pilot/2
+    hole revolve(points=[[0, zb - 1], [p + 0.5, zb - 1], [p + 0.5, zb], [p, zb + 0.5], [p, top + lid_t - 1], [0, top + lid_t - 1]])
+      .move(x=screw_x, y=s*screw_y)
   }
 
   // Pisadores: USB-C, parte trasera de la RP2040-Zero, módulo entre los dos agujeros, y USB-A
   bx(xi0 + 1, xi0 + 5, -3, 3, pz + usbc_z + 1.6 + 0.3, top + e)
-  bx(xi1 - 6.2, xi1 - 4.2, -1.5, 1.5, xi_top + 0.3, top + e)
+  bx(xi1 - 6.2, xi1 - 4.2, -1, 1, xi_top + 0.3, top + e)
   bx(ua0 + 4.4, ua0 + 6.6, -3, 3, ua_top + 0.3, top + e)
   bx(ua1 - 4, ua1 + 2, -4, 4, top - 0.55, top + e)
 
   if buttons {
     // Guías de los pulsadores, ventana del LED RGB y letras B (BOOT) y R (RESET)
     for s in [-1, 1] {
-      cylinder(radius=btn_r + clearance + 0.9, height=top + e - guide_z).move(x=btn_x, y=s*btn_y, z=guide_z)
-      hole cylinder(radius=btn_r + clearance, height=lid_t + top - guide_z + 2).move(x=btn_x, y=s*btn_y, z=guide_z - 1)
-      hole text(s < 0 ? "B" : "R", size=5, height=2, font="sans-bold").move(x=btn_x + 6.5, y=s*btn_y, z=top + lid_t - 0.6)
+      cylinder(radius=btn_r + btn_clear + 0.8, height=top + e - guide_z).move(x=btn_x, y=s*btn_y, z=guide_z)
+      hole cylinder(radius=btn_r + btn_clear, height=lid_t + top - guide_z + 2).move(x=btn_x, y=s*btn_y, z=guide_z - 1)
+      hole text(s < 0 ? "B" : "R", size=5, height=2, font="sans-bold").rotate(z=90).move(x=btn_x + 6.5, y=s*btn_y, z=top + lid_t - 0.6)
     }
-    hole cylinder(radius=0.9, height=lid_t + 2).move(x=led_x, z=top - 1)
+    hole cylinder(radius=0.8, height=lid_t + 2).move(x=led_x, z=top - 1)
   } else {
     // Acceso con un clip a RESET y BOOT, y ventana del LED RGB
     for y in [-btn_y, 0, btn_y] {
       hole cylinder(radius=1.3, height=lid_t + 2).move(x=y == 0 ? led_x : btn_x, y=y, z=top - 1)
     }
+  }
+
+  // Marca grabada, centrada entre las letras y los tornillos, y en su mismo sentido
+  if logo {
+    let logo_x = (btn_x + 9 + screw_x - 0.4)/2
+    hole group {
+      logo_mark(18, 2).move(y=3)
+      text("The TUP", size=4, height=2, font="sans-bold").move(y=-8.15)
+    }.rotate(z=90).move(x=logo_x, z=top + lid_t - 0.6)
   }
 
   // Muesca para abrir la tapa con la uña o un destornillador
@@ -245,30 +320,76 @@ module ref_boards() {
 module base_part() {
   base()
   supports()
+  for s in [-1, 1] {
+    // Paso del tornillo, con la cabeza hundida por debajo
+    let q = screw_hole/2
+    let c = screw_head/2
+    hole revolve(points=[[0, -1], [c, -1], [c, head_z], [q, head_z + (countersunk ? c - q : 0)], [q, split_z + 1], [0, split_z + 1]])
+      .move(x=screw_x, y=s*screw_y)
+  }
 }
+
+// Piezas colocadas para imprimir, centradas en el origen
+module lid_print() {
+  lid().move(x=-total_l/2, z=-top - lid_t).rotate(x=180)
+}
+module plunger_print() {
+  plunger().rotate(x=180).drop()       // de pie sobre la cara que se pulsa
+}
+
+// Cuántas piezas de largo l caben en la cama, con 2 mm de margen en los bordes
+func fit(l, gap) = max(1, floor((bed - 4 + gap)/(l + gap)))
 
 let assembled = view == "assembled" || view == "exploded"
 
-if view != "lid" && view != "buttons" {
-  base_part().move(x=-total_l/2, y=view == "print" ? -total_w/2 - 4 : 0).color("#e8833a")
+if assembled || view == "base" {
+  base_part().move(x=-total_l/2).color("#e8833a")
 }
-if view == "lid" || view == "print" {
-  lid().move(x=-total_l/2, z=-top - lid_t).rotate(x=180)
-    .move(y=view == "print" ? total_w/2 + 4 : 0).color("#f2c14e")
+if view == "lid" {
+  lid_print().color("#f2c14e")
 }
-if buttons && (view == "print" || view == "buttons") {
-  // De pie sobre la cara que se pulsa
-  for s in [-1, 1] {
-    plunger().rotate(x=180).drop()
-      .move(x=view == "print" ? total_l/2 + 8 : 0, y=view == "print" ? total_w/2 + 4 + s*5 : s*5).color("#d8433b")
+if view == "buttons" {
+  for s in [-1, 1] { plunger_print().move(y=s*5).color("#d8433b") }
+}
+if view == "print" {
+  base_part().move(x=-total_l/2, y=-total_w/2 - 4).color("#e8833a")
+  lid_print().move(y=total_w/2 + 4).color("#f2c14e")
+  if buttons {
+    for s in [-1, 1] { plunger_print().move(x=total_l/2 + 8, y=total_w/2 + 4 + s*5).color("#d8433b") }
+  }
+}
+if view == "print bulk base" || view == "print bulk lid" {
+  let nx = fit(total_l, bulk_gap)
+  let ny = fit(total_w, bulk_gap)
+  echo(piezas = nx*ny)
+  for i in range(nx) {
+    for j in range(ny) {
+      let x = (i - (nx - 1)/2)*(total_l + bulk_gap)
+      let y = (j - (ny - 1)/2)*(total_w + bulk_gap)
+      if view == "print bulk base" {
+        base_part().move(x=x - total_l/2, y=y).color("#e8833a")
+      } else {
+        lid_print().move(x=x, y=y).color("#f2c14e")
+      }
+    }
+  }
+}
+if view == "print bulk pushers" {
+  // Muy separados, para que quepa un borde de adherencia (brim) en cada uno
+  let pitch = 2*collar_r + 8
+  let cols = min(fit(2*collar_r, 8), ceil(sqrt(bulk_pushers)))
+  let rows = ceil(bulk_pushers/cols)
+  for k in range(bulk_pushers) {
+    plunger_print().move(x=(k % cols - (cols - 1)/2)*pitch, y=(floor(k/cols) - (rows - 1)/2)*pitch).color("#d8433b")
   }
 }
 if assembled {
+  let up = view == "exploded"
+  lid().move(x=-total_l/2, z=up ? 25 : 0).color("#f2c14e")
   if buttons {
     for s in [-1, 1] {
-      plunger().move(x=btn_x - total_l/2, y=s*btn_y, z=view == "exploded" ? 18 : 0).color("#d8433b")
+      plunger().move(x=btn_x - total_l/2, y=s*btn_y, z=up ? 18 : 0).color("#d8433b")
     }
   }
-  lid().move(x=-total_l/2, z=view == "exploded" ? 25 : 0).color("#f2c14e")
-  if boards { ref_boards().move(x=-total_l/2, z=view == "exploded" ? 12 : 0) }
+  if boards { ref_boards().move(x=-total_l/2, z=up ? 12 : 0) }
 }

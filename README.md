@@ -1,13 +1,13 @@
-# The TUB: The Tiny USB Proxy
+# The TUP: The Tiny USB Proxy
 
 **Record a macro on any key of your USB keyboard, with a small box that you can build yourself.**
 
-[![A laptop and a keyboard, connected through a very small box](docs/img/hero.webp)](https://jespino.github.io/the-tub/)
+[![A laptop and a keyboard, connected through a very small box](docs/img/hero.webp)](https://jespino.github.io/the-tup/)
 
 Connect it between a keyboard and a computer. Keys pass through as always, until
 you record a macro on one of them. There is nothing to install on the computer.
 
-**[Website](https://jespino.github.io/the-tub/)** · **[Record a macro](#record-a-macro)** · **[Build your own](#build-your-own)** · **[Limits](#limits)**
+**[Website](https://jespino.github.io/the-tup/)** · **[Record a macro](#record-a-macro)** · **[Build your own](#build-your-own)** · **[Limits](#limits)**
 
 ## Record a macro
 
@@ -19,7 +19,7 @@ you record a macro on one of them. There is nothing to install on the computer.
 <th width="25%">4. Press B again</th>
 </tr>
 <tr>
-<td align="center" valign="top"><img src="docs/img/readme/step-1.svg" width="200" alt="Box with button B pressed and a red light"><br>It is on the TUB. The light turns red</td>
+<td align="center" valign="top"><img src="docs/img/readme/step-1.svg" width="200" alt="Box with button B pressed and a red light"><br>It is on the TUP. The light turns red</td>
 <td align="center" valign="top"><img src="docs/img/readme/step-2.svg" width="200" alt="Box with a blinking red light"><br>The light blinks. The computer does not receive this key</td>
 <td align="center" valign="top"><img src="docs/img/readme/step-3.svg" width="200" alt="Box with a blinking red light"><br>The computer receives these keys, so you see what you do</td>
 <td align="center" valign="top"><img src="docs/img/readme/step-4.svg" width="200" alt="Box with button B pressed and a green light"><br>The light turns green for a moment: the macro is saved</td>
@@ -63,14 +63,14 @@ Put a sticker on each key of a numeric keypad, and open your applications with o
 press. <sub>[Logo credits](docs/img/CREDITS.md)</sub>
 
 **First, record the macros with a full-size keyboard.** Connect a USB keyboard that has a
-number pad to the TUB. Its number pad sends the same keys as the small
+number pad to the TUP. Its number pad sends the same keys as the small
 keypad. For GIMP, for example:
 
-1. Press button B on the TUB.
+1. Press button B on the TUP.
 2. Press <kbd>4</kbd> on the number pad, the key with the GIMP sticker.
 3. Open the launcher of your system (see the table) and wait until you see it.
 4. Type `gimp` and press <kbd>Enter</kbd>.
-5. Press button B on the TUB again. Do the same for each application.
+5. Press button B on the TUP again. Do the same for each application.
 
 **Then, connect the keypad** to the box instead of the keyboard. The macros are saved in
 the box, so its keys already work.
@@ -87,12 +87,12 @@ On a PC keyboard, Cmd is the Windows key.
 ## Build your own
 
 You need one of these boards, a USB-A socket on a small board with 4 pins, four short
-wires and a printed case.
+wires, a printed case and two M3 screws of 12 mm with a countersunk head.
 
 | | [Seeed Studio XIAO RP2040](https://wiki.seeedstudio.com/XIAO-RP2040/) | [Waveshare RP2040-Zero](https://www.waveshare.com/wiki/RP2040-Zero) |
 |---|:---:|:---:|
-| **Case** | [<img src="docs/img/readme/case-xiao.webp" width="360" alt="Exploded view of the case with a XIAO RP2040">](https://jespino.github.io/the-tub/?board=xiao#build) | [<img src="docs/img/readme/case-zero.webp" width="360" alt="Exploded view of the case with an RP2040-Zero">](https://jespino.github.io/the-tub/?board=zero#build) |
-| **Files** | [STL to print](docs/stl/the-tub-case-print.stl) · [source](case/the-tub-pio.tcad) | [STL to print](docs/stl/the-tub-case-zero-print.stl) · [source](case/the-tub-zero.tcad) |
+| **Case** | [<img src="docs/img/readme/case-xiao.webp" width="360" alt="Exploded view of the case with a XIAO RP2040">](https://jespino.github.io/the-tup/?board=xiao#build) | [<img src="docs/img/readme/case-zero.webp" width="360" alt="Exploded view of the case with an RP2040-Zero">](https://jespino.github.io/the-tup/?board=zero#build) |
+| **Files** | [STL to print](docs/stl/the-tup-case-print.stl) · [source](case/the-tup-pio.tcad) | [STL to print](docs/stl/the-tup-case-zero-print.stl) · [source](case/the-tup-zero.tcad) |
 | **Wires** | <img src="docs/img/readme/wiring-xiao.svg" width="360" alt="VBUS to 5V, D− to D9, D+ to D10, GND to GND"> | <img src="docs/img/readme/wiring-zero.svg" width="360" alt="VBUS to 5V, D− to GP13, D+ to GP12, GND to GND"> |
 | **D+ / D−** | D10 (GPIO3) / D9 (GPIO4) | GPIO12 / GPIO13 |
 | **Firmware tested on** | An emulator | A real board |
@@ -112,8 +112,8 @@ wire from the top and leave the pad flat underneath.
 Install [TinyGo](https://tinygo.org/getting-started/install/), connect the board and run:
 
 ```sh
-git clone https://github.com/jespino/the-tub
-cd the-tub
+git clone https://github.com/jespino/the-tup
+cd the-tup
 tinygo flash -target=xiao-rp2040 .            # or
 tinygo flash -target=waveshare-rp2040-zero .
 ```
@@ -132,8 +132,8 @@ If TinyGo does not find the board, hold BOOT while you connect it and try again.
 
 ```sh
 for v in exploded print; do
-  tcad build -D view=$v -o docs/stl/the-tub-case-$v.stl case/the-tub-pio.tcad
-  tcad build -D view=$v -o docs/stl/the-tub-case-zero-$v.stl case/the-tub-zero.tcad
+  tcad build -D view=$v -o docs/stl/the-tup-case-$v.stl case/the-tup-pio.tcad
+  tcad build -D view=$v -o docs/stl/the-tup-case-zero-$v.stl case/the-tup-zero.tcad
 done
 ```
 

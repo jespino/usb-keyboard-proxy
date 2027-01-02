@@ -1,4 +1,4 @@
-module github.com/jespino/the-tub
+module github.com/jespino/the-tup
 
 go 1.22
 

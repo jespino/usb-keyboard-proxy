@@ -1,4 +1,4 @@
-// Package macro has the logic of the TUB, without any hardware: it
+// Package macro has the logic of the TUP, without any hardware: it
 // receives the reports of the keyboard and decides the reports for the computer.
 package macro
 

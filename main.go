@@ -1,6 +1,6 @@
 //go:build rp2040
 
-// The TUB (The Tiny USB Proxy): a USB keyboard proxy with macros. See README.md.
+// The TUP (The Tiny USB Proxy): a USB keyboard proxy with macros. See README.md.
 package main
 
 import (
@@ -10,7 +10,7 @@ import (
 	piousb "github.com/jespino/tinygo-pio-usb"
 	"github.com/jespino/tinygo-pio-usb/usbhost"
 
-	"github.com/jespino/the-tub/macro"
+	"github.com/jespino/the-tup/macro"
 )
 
 var (

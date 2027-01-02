@@ -1,5 +1,5 @@
 {
-  "name": "the-tub-emulator",
+  "name": "the-tup-emulator",
   "private": true,
   "type": "module",
   "scripts": { "test": "node run.js && BOARD=waveshare-rp2040-zero node run.js" },

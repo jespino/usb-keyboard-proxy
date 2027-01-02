@@ -8,7 +8,7 @@ import (
 	"runtime/volatile"
 	"time"
 
-	"github.com/jespino/the-tub/macro"
+	"github.com/jespino/the-tup/macro"
 )
 
 const (

@@ -14,22 +14,22 @@ const COLORS = {
 // Parts by number of triangles. Over the height `metal`, a board is its connectors.
 const MODELS = {
   'xiao-exploded': {
-    parts: ['lid', 'base', 'usb', 'button', 'button', 'xiao'], metal: { usb: 19.15, xiao: 18.75 },
-    file: 'stl/the-tub-case-exploded.stl', yaw: -0.75, pitch: 0.5,
+    parts: ['lid', 'base', 'button', 'usb', 'button', 'xiao'], metal: { usb: 19.15, xiao: 18.75 },
+    file: 'stl/the-tup-case-exploded.stl', yaw: -0.75, pitch: 0.5,
     label: 'Exploded view of the case: base, XIAO RP2040 board, USB-A module, two buttons and lid',
   },
   'xiao-print': {
     parts: ['lid', 'base', 'button', 'button'],
-    file: 'stl/the-tub-case-print.stl', yaw: -0.75, pitch: 0.75,
+    file: 'stl/the-tup-case-print.stl', yaw: -0.75, pitch: 0.75,
     label: 'Parts ready to print: base, lid upside down and two buttons',
   },
 };
 MODELS['zero-exploded'] = {
-  ...MODELS['xiao-exploded'], parts: ['lid', 'base', 'zero', 'usb', 'button', 'button'], metal: { usb: 19.15, zero: 18.65 },
-  file: 'stl/the-tub-case-zero-exploded.stl',
+  ...MODELS['xiao-exploded'], parts: ['lid', 'base', 'zero', 'button', 'usb', 'button'], metal: { usb: 19.15, zero: 18.65 },
+  file: 'stl/the-tup-case-zero-exploded.stl',
   label: 'Exploded view of the case: base, RP2040-Zero board, USB-A module, two buttons and lid',
 };
-MODELS['zero-print'] = { ...MODELS['xiao-print'], file: 'stl/the-tub-case-zero-print.stl' };
+MODELS['zero-print'] = { ...MODELS['xiao-print'], file: 'stl/the-tup-case-zero-print.stl' };
 
 const root = document.querySelector('.viewer');
 const canvas = root.querySelector('canvas');
