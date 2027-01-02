@@ -8,7 +8,7 @@ import (
 
 	"github.com/jespino/tinygo-pio-usb/usbhost"
 
-	"github.com/jespino/usb-keyboard-proxy/macro"
+	"github.com/jespino/the-tub/macro"
 )
 
 var errNotKeyboard = errors.New("the device is not a keyboard")

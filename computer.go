@@ -8,7 +8,7 @@ import (
 	"runtime/volatile"
 	"time"
 
-	"github.com/jespino/usb-keyboard-proxy/macro"
+	"github.com/jespino/the-tub/macro"
 )
 
 const (

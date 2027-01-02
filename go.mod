@@ -1,4 +1,4 @@
-module github.com/jespino/usb-keyboard-proxy
+module github.com/jespino/the-tub
 
 go 1.22
 

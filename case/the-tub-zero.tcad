@@ -1,6 +1,6 @@
-// USB proxy sin shield: Seeed XIAO RP2040 + módulo USB-A hembra de 4 pines.
+// The TUB (The Tiny USB Proxy), sin shield: Waveshare RP2040-Zero + módulo USB-A hembra de 4 pines.
 // El RP2040 hace de host USB por PIO, directamente con D+ y D-.
-// USB-C del XIAO por el extremo -X, USB-A del módulo por el extremo +X.
+// USB-C de la placa por el extremo -X, USB-A del módulo por el extremo +X.
 // Caja de dos piezas (base y tapa a presión), sin tornillos ni soportes.
 
 param view = "exploded" in ["exploded", "assembled", "print", "base", "lid", "buttons"]  // Vista ("print" = piezas para imprimir)
@@ -28,11 +28,11 @@ param clearance = 0.25         // [0.1:0.05:0.5] Holgura de los encajes, por lad
 
 let $sides = 48
 
-// XIAO RP2040 (cotas del modelo 3D oficial de Seeed)
-let xiao_l = 21
-let xiao_w = 17.8
-let xiao_pcb = 1.2
-let usbc_z = 2.8               // centro del USB-C sobre la cara inferior de la PCB
+// RP2040-Zero (cotas del modelo 3D oficial de Waveshare)
+let mcu_l = 23.5
+let mcu_w = 18
+let mcu_pcb = 1.1
+let usbc_z = 2.75              // centro del USB-C sobre la cara inferior de la PCB
 
 // Caja
 let wall = 2.4
@@ -42,17 +42,17 @@ let corner = 3
 let e = 0.5                    // solape entre sólidos
 
 // Posiciones (x = 0 en la cara exterior del lado USB-C; y = 0 en el eje)
-let xi0 = wall + 0.2                    // borde del XIAO, lado USB-C
-let xi1 = xi0 + xiao_l
+let xi0 = wall + 0.2                    // borde de la RP2040-Zero, lado USB-C
+let xi1 = xi0 + mcu_l
 let ua0 = xi1 + wire_gap                // borde de los pines del módulo
 let ua1 = ua0 + usb_length              // borde del módulo, lado USB-A
 let total_l = ua1 + usb_overhang - 0.3  // el USB-A asoma 0.3 mm
-let in_w = max(usb_width, xiao_w) + 2*side_gap
+let in_w = max(usb_width, mcu_w) + 2*side_gap
 let total_w = in_w + 2*wall
 let hw = in_w/2
 let pz = floor + under                  // cara inferior de las dos PCB
 let ua_top = pz + usb_pcb
-let xi_top = pz + xiao_pcb
+let xi_top = pz + mcu_pcb
 let top = ua_top + usb_a_height + 0.8   // borde superior de la base
 
 // Presillas: una pareja junto a cada conector
@@ -64,13 +64,14 @@ let bump_z = clip_z0 + 1.2
 let bump = 0.4                          // cuánto muerde la presilla
 
 // Pulsadores: vástago por la tapa, collar cónico que no cabe por la guía y
-// punta fina que apoya en el botón, sin tocar el blindaje del XIAO
-let btn_x = xi1 - 1.5
-let btn_y = 4.1
+// punta que apoya en el botón
+let btn_x = xi1 - 7.5
+let btn_y = 4.5
+let led_x = xi1 - 8                     // LED RGB, entre los dos botones
 let btn_r = 2                           // radio del vástago
 let collar_r = 2.9
-let btn_top = pz + 2.85                 // cara superior de los botones del XIAO
-let collar_z = btn_top + 1.4             // deja 0.5 mm de recorrido antes de rozar el blindaje
+let btn_top = pz + 3.6                  // cara superior de los botones de la placa
+let collar_z = btn_top + 0.9            // recorrido libre sobre el cuerpo del botón
 let guide_z = collar_z + 0.6 + (collar_r - btn_r - clearance) + btn_play  // borde inferior de la guía
 
 // Caja dada por sus límites
@@ -119,14 +120,16 @@ module base() {
 
 // Apoyos y topes; van aparte para que el vaciado de la base no los borre
 module supports() {
-  let xg = xiao_w/2 + clearance
+  let xg = mcu_w/2 + clearance
   let ug = usb_width/2 + clearance
 
-  // XIAO: esquinas delanteras y traseras, fuera de los pads
+  // RP2040-Zero: hay pads en casi todo el borde, así que los apoyos evitan los
+  // que se sueldan (5V, GND y los tres centrales de atrás: GP10, GP11 y GP12)
   group {
     for s in [-1, 1] {
-      sbx(s, wall - e, xi0 + 1.6, 5.5, hw + e, floor - e, xi_top)
-      sbx(s, xi1 - 1.6, xi1 + 2.2, 3, 7, floor - e, xi_top + 1)
+      sbx(s, wall - e, xi0 + 2, 5.3, 6.4, floor - e, pz)                      // entre el USB-C y el pad 5V / GP0
+      sbx(s, xi0 + 10.2, xi0 + 13.2, xg, hw + e, floor - e, xi_top)            // guía lateral
+      sbx(s, xi1 - 1.6, xi1 + 2.2, 4, 7, floor - e, xi_top + 1)               // tope trasero
       sbx(s, xi1 - 1.6, xi1 + 2.2, 6.5, hw + e, floor - e, xi_top)
     }
     hole bx(xi0 - 0.2, xi1 + clearance, -xg, xg, pz, top)
@@ -178,23 +181,24 @@ module lid() {
     box(l1 - l0, clip_t, 2 + e).move(x=(l0 + l1)/2, y=yc, z=top - 2)
   }
 
-  // Pisadores: blindaje del XIAO, módulo entre los dos agujeros, y USB-A
-  bx(xi0 + 9, xi0 + 14, -3, 3, pz + 3.2 + 0.3, top + e)
+  // Pisadores: USB-C, parte trasera de la RP2040-Zero, módulo entre los dos agujeros, y USB-A
+  bx(xi0 + 1, xi0 + 5, -3, 3, pz + usbc_z + 1.6 + 0.3, top + e)
+  bx(xi1 - 6.2, xi1 - 4.2, -1.5, 1.5, xi_top + 0.3, top + e)
   bx(ua0 + 4.4, ua0 + 6.6, -3, 3, ua_top + 0.3, top + e)
   bx(ua1 - 4, ua1 + 2, -4, 4, top - 0.55, top + e)
 
   if buttons {
-    // Guías de los pulsadores, ventana del LED RGB y letras R (RESET) y B (BOOT)
+    // Guías de los pulsadores, ventana del LED RGB y letras B (BOOT) y R (RESET)
     for s in [-1, 1] {
       cylinder(radius=btn_r + clearance + 0.9, height=top + e - guide_z).move(x=btn_x, y=s*btn_y, z=guide_z)
       hole cylinder(radius=btn_r + clearance, height=lid_t + top - guide_z + 2).move(x=btn_x, y=s*btn_y, z=guide_z - 1)
-      hole text(s < 0 ? "R" : "B", size=5, height=2, font="sans-bold").move(x=btn_x + 6.5, y=s*btn_y, z=top + lid_t - 0.6)
+      hole text(s < 0 ? "B" : "R", size=5, height=2, font="sans-bold").move(x=btn_x + 6.5, y=s*btn_y, z=top + lid_t - 0.6)
     }
-    hole cylinder(radius=0.9, height=lid_t + 2).move(x=btn_x, z=top - 1)
+    hole cylinder(radius=0.9, height=lid_t + 2).move(x=led_x, z=top - 1)
   } else {
     // Acceso con un clip a RESET y BOOT, y ventana del LED RGB
     for y in [-btn_y, 0, btn_y] {
-      hole cylinder(radius=1.3, height=lid_t + 2).move(x=btn_x, y=y, z=top - 1)
+      hole cylinder(radius=1.3, height=lid_t + 2).move(x=y == 0 ? led_x : btn_x, y=y, z=top - 1)
     }
   }
 
@@ -204,7 +208,7 @@ module lid() {
 
 // Un pulsador en reposo sobre su botón (z real, x e y en el origen)
 module plunger() {
-  let r0 = 1        // punta
+  let r0 = 1.3      // punta
   let zc = collar_z + 0.6
   let zt = top + lid_t + btn_out
   let k = 0.4       // chaflán superior
@@ -214,12 +218,18 @@ module plunger() {
 
 // Placas de referencia
 module ref_boards() {
-  bx(xi0, xi1, -xiao_w/2, xiao_w/2, pz, xi_top).color("#303030")
   group {
-    bx(xi0 + 7, xi0 + 18, -6, 6, xi_top - 0.1, pz + 3.2)
-    bx(xi0 - 1.2, xi0 + 6.1, -4.47, 4.47, xi_top - 0.1, pz + usbc_z + 1.6)
-    for y in [-4.1, 4.1] { bx(xi1 - 2.7, xi1 - 0.2, y - 2, y + 2, xi_top - 0.1, pz + 2.8) }
-  }.color("#c8c8c8")
+    bx(xi0, xi1, -mcu_w/2, mcu_w/2, pz, xi_top)
+    for s in [-1, 1] {
+      for i in range(9) { hole cylinder(radius=0.5, height=4, sides=12).move(x=xi0 + 1.59 + i*2.54, y=s*(mcu_w/2 - 1.38), z=pz - 1) }
+    }
+    for i in range(5) { hole cylinder(radius=0.5, height=4, sides=12).move(x=xi1 - 1.38, y=(i - 2)*2.54, z=pz - 1) }
+  }.color("#1d4fa0")
+  bx(xi0 - 1.2, xi0 + 6.3, -4.47, 4.47, xi_top - 0.1, pz + usbc_z + 1.6).color("#c8c8c8")
+  for s in [-1, 1] { box(4.65, 3, 2.6).move(x=btn_x, y=s*btn_y, z=xi_top - 0.1).color("#f0f0f0") }
+  box(1.8, 1.5, 1.1).move(x=led_x, z=xi_top - 0.1).color("#ffffff")
+  box(7, 7, 1).move(x=xi1 - 11.4, z=pz - 0.9).color("#202020")        // RP2040, por debajo
+  box(3.1, 4, 1.1).move(x=xi1 - 4.8, z=pz - 1).color("#c8c8c8")       // cristal, por debajo
   group {
     bx(ua0, ua1, -usb_width/2, usb_width/2, pz, ua_top)
     for s in [-1, 1] {
