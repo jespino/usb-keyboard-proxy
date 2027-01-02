@@ -189,32 +189,27 @@ module supports() {
   }
 }
 
-// Rectángulo del logotipo, en las coordenadas del dibujo original (y hacia abajo)
-module logo_rect(x0, y0, x1, y1) {
-  box(x1 - x0, y1 - y0, 1).move(x=(x0 + x1)/2, y=-(y0 + y1)/2)
-}
-
-// Logotipo: cable USB enrollado, centrado y con w mm de ancho
-module logo_mark(w, h) {
-  let $sides = 96
-  group {
-    group {                                     // cable
-      cylinder(radius=204, height=1).move(x=227, y=-255)
-      hole cylinder(radius=152, height=3).move(x=227, y=-255, z=-1)
-      hole box(300, 300, 3).move(x=227 + 150, y=-255 + 150, z=-1)
-    }
-    logo_rect(220, 51, 285, 103)
-    logo_rect(379, 210, 431, 262)
-    group {                                     // cuerpo del conector
-      logo_rect(279, 6, 463, 147)
-      hole box(104, 63, 3).move(x=371, y=-76.5, z=-1)
-    }
-    group {                                     // punta
-      logo_rect(458, 32, 593, 121)
-      hole box(99, 31, 3).move(x=512.5, y=-76.5, z=-1)
-    }
-    cylinder(radius=51, height=1).move(x=227, y=-255)
-  }.move(x=-308, y=232.5).scale(w/570, w/570, h)
+// Logotipo, centrado (19.2 x 14.2 mm) e igual al girarlo media vuelta: un punto
+// de grabación entre dos cables USB, uno hacia la derecha y otro hacia la izquierda
+module logo_mark(h) {
+  cylinder(radius=1.7, height=h)                // punto de grabación
+  group {                                       // cables: dos cuartos de anillo
+    cylinder(radius=5.6, height=h, sides=96)
+    hole cylinder(radius=4.1, height=h + 2, sides=96).move(z=-1)
+    hole bx(0, 9, 0, 9, -1, h + 1)
+    hole bx(-9, 0, -9, 0, -1, h + 1)
+  }
+  for a in [0, 180] {
+    group {
+      bx(-0.1, 2.3, 4.1, 5.6, 0, h)             // extremos rectos del cable
+      bx(4.1, 5.6, -0.1, 1.2, 0, h)
+      bx(2.2, 5.8, 2.6, 7.1, 0, h)              // cuerpo del conector
+      group {                                   // punta
+        bx(5.7, 9.6, 3.05, 6.65, 0, h)
+        hole bx(5.8, 8.5, 4.15, 5.55, -1, h + 1)
+      }
+    }.rotate(z=a)
+  }
 }
 
 module lid() {
@@ -272,7 +267,7 @@ module lid() {
   if logo {
     let logo_x = (btn_x + 9 + screw_x - 0.4)/2
     hole group {
-      logo_mark(18, 2).move(y=3)
+      logo_mark(2).move(y=3)
       text("The TUP", size=4, height=2, font="sans-bold").move(y=-8.15)
     }.rotate(z=90).move(x=logo_x, z=top + lid_t - 0.6)
   }
