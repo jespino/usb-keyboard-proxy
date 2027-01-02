@@ -86,8 +86,20 @@ On a PC keyboard, Cmd is the Windows key.
 
 ## Build your own
 
-You need one of these boards, a USB-A socket on a small board with 4 pins, four short
-wires, a printed case and two M3 screws of 12 mm with a countersunk head.
+### Parts to buy
+
+| Qty | Part | What to check |
+|:---:|---|---|
+| 1 | [Seeed Studio XIAO RP2040](https://www.seeedstudio.com/XIAO-RP2040-v1-0-p-5026.html) **or** [Waveshare RP2040-Zero](https://www.waveshare.com/rp2040-zero.htm) | Without soldered pins ("without header"), or it does not fit in the case |
+| 1 | USB-A female breakout board with 4 pins | 17.5 × 16.5 mm, with two 3 mm holes 12 mm apart. Shops have many sizes: for another one, [change the case](#print-the-case) |
+| 4 | Thin wires of about 5 cm | 28 AWG or similar, in different colours |
+| 2 | M3 × 12 mm screws | Countersunk head |
+| 17&nbsp;g | Filament | PLA or PETG |
+
+You also need a soldering iron, a screwdriver, a USB-C **data** cable and a 3D printer, or
+someone who has one.
+
+### Choose your board
 
 | | [Seeed Studio XIAO RP2040](https://wiki.seeedstudio.com/XIAO-RP2040/) | [Waveshare RP2040-Zero](https://www.waveshare.com/wiki/RP2040-Zero) |
 |---|:---:|:---:|

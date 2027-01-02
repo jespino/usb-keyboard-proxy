@@ -12,6 +12,7 @@
 <meta property="og:image" content="https://jespino.github.io/the-tup/img/social.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="style.css">
 <script>document.documentElement.dataset.board = /[?&]board=zero/.test(location.search) ? "zero" : "xiao"
 { const p = navigator.userAgentData?.platform || navigator.platform || "", d = navigator.userAgent; document.documentElement.dataset.os = /mac|iphone|ipad/i.test(p) ? "mac" : /linux/i.test(p) && !/android/i.test(d) ? "desktop" : "windows" }</script>
@@ -19,7 +20,7 @@
 <body>
 <div class="hero">
 <div class="wrap">
-<header><a href="./">The TUP</a><a href="#use">Use it</a><a href="#build">Build it</a><a href="https://github.com/jespino/the-tup">GitHub</a></header>
+<header><a href="./"><img src="img/logo-color.svg" width="48" height="36" alt="">The TUP</a><a href="#use">Use it</a><a href="#build">Build it</a><a href="https://github.com/jespino/the-tup">GitHub</a></header>
 <div class="lead"><h1>Record a macro on any key</h1>
 <p>The TUP, The Tiny USB Proxy, is a small box that goes between your USB keyboard and your computer. Press its button, choose a key and type: that key now types it all for you. There is nothing to install on the computer.</p>
 <div class="actions"><a class="btn main" href="#build">Build your own</a><a class="btn" href="#use">See how it works</a></div></div>
@@ -82,16 +83,15 @@
 <p>It is four wires, a small board and a printed case that closes with two screws. There is a case for each of these two boards. Choose yours:</p>
 <div class="bar" role="group" aria-label="Board"><button class="btn" data-board="xiao" aria-pressed="true">XIAO RP2040</button><button class="btn" data-board="zero" aria-pressed="false">RP2040-Zero</button></div>
 <div class="two part">
-<div><h3>What you need</h3>
-<ul>
-<li class="xiao">A <a href="https://wiki.seeedstudio.com/XIAO-RP2040/">Seeed Studio XIAO RP2040</a></li>
-<li class="zero">A <a href="https://www.waveshare.com/wiki/RP2040-Zero">Waveshare RP2040-Zero</a></li>
-<li>A USB-A socket on a small board with 4 pins. The case is made for one of 17.5 × 16.5 mm</li>
-<li>Four short wires and a soldering iron</li>
-<li>Two M3 screws of 12 mm with a countersunk head, for the case</li>
-<li>A USB-C data cable for the computer</li>
-<li>A 3D printer, or someone who has one. The case uses less than 14 cm³ of plastic</li>
-</ul>
+<div><h3>Parts to buy</h3>
+<table><thead><tr><th>Qty</th><th>Part</th></tr></thead><tbody>
+<tr class="xiao"><td>1</td><td><a href="https://www.seeedstudio.com/XIAO-RP2040-v1-0-p-5026.html">Seeed Studio XIAO RP2040</a>, without soldered pins</td></tr>
+<tr class="zero"><td>1</td><td><a href="https://www.waveshare.com/rp2040-zero.htm">Waveshare RP2040-Zero</a>, without soldered pins (“without header”)</td></tr>
+<tr><td>1</td><td>USB-A female breakout board with 4 pins, of 17.5 × 16.5 mm and with two 3 mm holes 12 mm apart. Shops have many sizes: check it, or change the case</td></tr>
+<tr><td>4</td><td>Thin wires of about 5 cm, such as 28 AWG, in different colours</td></tr>
+<tr><td>2</td><td>M3 × 12 mm screws with a countersunk head</td></tr>
+<tr><td>17&nbsp;g</td><td>PLA or PETG filament for the case</td></tr></tbody></table>
+<p>You also need a soldering iron, a screwdriver, a USB-C <strong>data</strong> cable and a 3D printer, or someone who has one.</p>
 <p>The keyboard must be connected directly. Keyboards with a USB hub inside do not work.</p></div>
 <div><h3>Solder the wires</h3>
 <svg class="xiao" viewBox="0 0 560 300" role="img" aria-label="Wiring: VBUS to 5V, D minus to D9, D plus to D10 and GND to GND. The 3V3 pin is not connected."><path d="M130 60C250 60 310 50 430 50" fill="none" stroke="#1d2740" stroke-width="8"/><path d="M130 60C250 60 310 50 430 50" fill="none" stroke="#d8433b" stroke-width="5"/><path d="M130 115C250 115 310 230 430 230" fill="none" stroke="#1d2740" stroke-width="8"/><path d="M130 115C250 115 310 230 430 230" fill="none" stroke="#ffffff" stroke-width="5"/><path d="M130 170C250 170 310 185 430 185" fill="none" stroke="#1d2740" stroke-width="8"/><path d="M130 170C250 170 310 185 430 185" fill="none" stroke="#1f8a4c" stroke-width="5"/><path d="M130 225C250 225 310 95 430 95" fill="none" stroke="#1d2740" stroke-width="8"/><path d="M130 225C250 225 310 95 430 95" fill="none" stroke="#1d2740" stroke-width="5"/><rect x="8" y="25" width="126" height="235" rx="10" fill="#1f8a4c"/><rect x="426" y="25" width="126" height="235" rx="10" fill="#1d2740"/><g fill="#fff" font-size="17"><text x="120" y="66" text-anchor="end">VBUS</text><text x="120" y="121" text-anchor="end">D−</text><text x="120" y="176" text-anchor="end">D+</text><text x="120" y="231" text-anchor="end">GND</text><text x="440" y="56">5V</text><text x="440" y="101">GND</text><text x="440" y="146" opacity=".55">3V3</text><text x="440" y="191">D10</text><text x="440" y="236">D9</text></g><g fill="#1d2740" font-size="16" text-anchor="middle"><text x="71" y="286">USB-A module</text><text x="489" y="286">XIAO RP2040</text></g></svg>

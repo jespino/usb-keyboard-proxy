@@ -18,14 +18,14 @@ pre { margin: 0 0 1.3em; padding: 1rem 1.2rem; background: var(--ink); border-ra
 pre code { color: #fff; font-weight: 400; font-size: .84rem; }
 img, svg { display: block; max-width: 100%; height: auto; }
 .hero { background: var(--sun); overflow: hidden; }
-.hero header { display: flex; flex-wrap: wrap; gap: .4rem 1.6rem; padding: 1.3rem 0; font-weight: 600; }
+.hero header { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem 1.6rem; padding: 1.3rem 0; font-weight: 600; }
 .hero header a { text-decoration: none; }
 .hero header a:hover { text-decoration: underline; }
-.hero header a:first-child { margin-right: auto; font-weight: 800; }
+.hero header a:first-child { display: flex; align-items: center; gap: .6rem; margin-right: auto; font-weight: 800; font-size: 1.3rem; }
 .hero .lead { padding: clamp(1.8rem, 5vw, 4rem) 0 0; }
 .hero h1 { max-width: 15ch; }
 .hero p { color: var(--ink); font-size: clamp(1.1rem, 1.7vw, 1.3rem); line-height: 1.45; max-width: 46ch; }
-.hero img { width: 100%; -webkit-mask-image: linear-gradient(transparent, #000 12%, #000 90%, transparent); mask-image: linear-gradient(transparent, #000 12%, #000 90%, transparent); }
+.hero > img { width: 100%; -webkit-mask-image: linear-gradient(transparent, #000 12%, #000 90%, transparent); mask-image: linear-gradient(transparent, #000 12%, #000 90%, transparent); }
 .actions { display: flex; flex-wrap: wrap; gap: .8rem; }
 .btn { display: inline-block; padding: .7rem 1.25rem; border: 2px solid var(--ink); border-radius: 8px; font: inherit; font-weight: 700; text-decoration: none; color: var(--ink); background: none; cursor: pointer; }
 .btn.main, .btn:hover { background: var(--ink); color: #fff; }
