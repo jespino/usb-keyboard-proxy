@@ -93,8 +93,8 @@ wires, a printed case and two M3 screws of 12 mm with a countersunk head.
 |---|:---:|:---:|
 | **Case** | [<img src="docs/img/readme/case-xiao.webp" width="360" alt="Exploded view of the case with a XIAO RP2040">](https://jespino.github.io/the-tup/?board=xiao#build) | [<img src="docs/img/readme/case-zero.webp" width="360" alt="Exploded view of the case with an RP2040-Zero">](https://jespino.github.io/the-tup/?board=zero#build) |
 | **Files** | [STL to print](docs/stl/the-tup-case-print.stl) · [source](case/the-tup-pio.tcad) | [STL to print](docs/stl/the-tup-case-zero-print.stl) · [source](case/the-tup-zero.tcad) |
-| **Wires** | <img src="docs/img/readme/wiring-xiao.svg" width="360" alt="VBUS to 5V, D− to D9, D+ to D10, GND to GND"> | <img src="docs/img/readme/wiring-zero.svg" width="360" alt="VBUS to 5V, D− to GP13, D+ to GP12, GND to GND"> |
-| **D+ / D−** | D10 (GPIO3) / D9 (GPIO4) | GPIO12 / GPIO13 |
+| **Wires** | <img src="docs/img/readme/wiring-xiao.svg" width="360" alt="VBUS to 5V, D− to D9, D+ to D10, GND to GND"> | <img src="docs/img/readme/wiring-zero.svg" width="360" alt="VBUS to 5V, D− to GP12, D+ to GP11, GND to GND"> |
+| **D+ / D−** | D10 (GPIO3) / D9 (GPIO4) | GPIO11 / GPIO12 |
 | **Firmware tested on** | An emulator | A real board |
 
 Press a case to turn it in 3D on the website, where you can also find how to print and
@@ -104,8 +104,24 @@ assemble it. The buttons B and R are in opposite places in the two cases.
 > Check the names printed on your USB-A module, because their order can change. A
 > mistake with VBUS can damage the board.
 
-In the RP2040-Zero case, the board rests on a support under GP13 (D−): solder that
-wire from the top and leave the pad flat underneath.
+### Print the case
+
+The STL files have all the parts, already in position. Do not turn them.
+
+| Setting | Use |
+|---|---|
+| **Supports** | None |
+| **Layer height** | 0.2 mm, with a 0.4 mm nozzle |
+| **Walls** | 3 or more, so that the screws hold well |
+| **Infill** | 20% |
+| **Material** | PLA or PETG |
+| **Brim** | Only for the buttons, because they are small and can come off the bed |
+
+**To change the design**, open the `case` folder in
+[TCAD Studio](https://github.com/jespino/tcad-studio) and ask your coding agent, such as
+Claude Code or Codex, for any change: "my USB-A module is 20 × 15 mm, change the case to
+fit it". You see the result in 3D as it works. Then choose the view `print` and save the
+STL.
 
 ### Install the firmware
 
@@ -127,8 +143,9 @@ If TinyGo does not find the board, hold BOOT while you connect it and try again.
 - To use other pins or another RP2040 board, see the `board_*.go` files.
 - With short wires you need no other parts. For a permanent board, see the
   [guide of the USB driver](https://jespino.github.io/tinygo-pio-usb/guide.html#wiring).
-- The cases are for a USB-A module of 17.5 × 16.5 mm. For another one, change the
-  parameters at the top of the source and generate the files again:
+- The cases are for a USB-A module of 17.5 × 16.5 mm. For another one, use TCAD Studio as
+  above, or change the parameters at the top of the source and generate the files again
+  with its `tcad` command:
 
 ```sh
 for v in exploded print; do

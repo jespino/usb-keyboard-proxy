@@ -5,7 +5,7 @@ package main
 import "machine"
 
 const (
-	pinDP = machine.GPIO12 // D- is GPIO13
+	pinDP = machine.GPIO11 // D- is GPIO12
 
 	pinLED      = machine.WS2812
 	pinLEDPower = machine.NoPin
